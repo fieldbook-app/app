@@ -3260,6 +3260,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     let n = 0;
     map.floors.forEach(function (f) {
       f.doors.forEach(function (d) {
+        if (d.ext) return;   // межкомнатные и пр. «не наши» из файла карты
         n++;
         ws.addRow([proj, f.bld || '', f.num == null ? null : f.num, String(d.mark || L2('İşaretsiz', 'Без марки')).slice(0, 80), 'План!' + d.id, (d.rooms || []).join(' / ')].concat(SM_PLAN_ACC.map(function () { return 1; })));
       });
@@ -3300,7 +3301,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       if (!smIsPlanWb(wb)) return null;
       const map = await mpData(main), marks = await mkAll(main);
       const want = {}, fl = {};
-      map.floors.forEach(function (f) { fl[f.id] = f; f.doors.forEach(function (d) { want[d.id] = { bld: f.bld || '', num: f.num, mark: d.mark || '', rooms: d.rooms || [] }; }); });
+      map.floors.forEach(function (f) { fl[f.id] = f; f.doors.forEach(function (d) { if (d.ext && !(marks[d.id] && marks[d.id].ext === false)) return; want[d.id] = { bld: f.bld || '', num: f.num, mark: d.mark || '', rooms: d.rooms || [] }; }); });
       Object.keys(marks).forEach(function (id) { const a = marks[id] && marks[id].add; if (!a || a.del || !fl[a.f]) return; want[id] = { bld: fl[a.f].bld || '', num: fl[a.f].num, mark: a.mark || '', rooms: a.rooms || [], who: a.who || marks[id].who || '', custom: true }; });
       const ws = wb.getWorksheet('ICON Şahmat') || wb.worksheets[0], h = smHdr(ws), cS = h['Источник'];
       let last = 0; ws.getRow(1).eachCell({ includeEmpty: false }, function (c, col) { last = Math.max(last, col); });

@@ -344,7 +344,9 @@ const NS='http://www.w3.org/2000/svg';
 const svg=document.getElementById('map'), vp=document.getElementById('vp'), box=document.getElementById('mapbox');
 let F=null, view={x:0,y:0,k:1}, sel=null, filter=null;
 const doorEls={}, roomEls={};
-function st(id){const m=marks[id]||{};if(m.gone)return 4;if(m.ext)return 3;return IM.doorSt(id)}
+let _DX=null;
+function MK(id){const m=marks[id]||{};if('ext' in m)return m;if(!_DX){_DX={};FLOORS.forEach(f=>f.doors.forEach(d=>{if(d.ext)_DX[d.id]=1}))}return _DX[id]?Object.assign({},m,{ext:true}):m}
+function st(id){const m=MK(id);if(m.gone)return 4;if(m.ext)return 3;return IM.doorSt(id)}
 const ST_TXT=['не стоит','не полный комплект','готово','не наша','убрана по проекту'];
 const nm=d=>(d.mark||'Без марки')+(d.n?' · №'+d.n:'');
 const counted=()=>F.doors.filter(d=>st(d.id)<3);
@@ -433,7 +435,7 @@ function renderCard(){
       <div class="dlist">${ds.map(d=>`<div data-d="${d.id}"><span class="dot s${st(d.id)}"></span><b>${esc(nm(d))}</b><small>${ST_TXT[st(d.id)]}</small></div>`).join('')||'<span class="sub">Двери не найдены</span>'}</div>`;
     c.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>select('d',e.dataset.d,true));
   } else {
-    const d=F.doors.find(x=>x.id===sel.id); const m=marks[d.id]||{};
+    const d=F.doors.find(x=>x.id===sel.id); const m=MK(d.id);
     const yn=(k,l,cls)=>`<div class="row${cls}"><span>${l}</span>
         <div class="yn" role="group" aria-label="${l.replace(/<[^>]+>/g,'')}"><button class="yes${m[k]?' on':''}" data-k="${k}" data-v="1">Да</button><button class="no${m[k]?'':' on'}" data-k="${k}" data-v="0">Нет</button></div></div>`;
     const mode=m.gone?'gone':m.ext?'ext':'work';
@@ -518,7 +520,7 @@ q.oninput=()=>{const v=norm(q.value);if(!v){res.innerHTML='';return}const out=[]
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(text instanceof Blob?text:new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const yn=v=>v?'да':'нет';
 document.getElementById('bCsv').onclick=()=>{const rows=[['Здание','Этаж','Отметка','Помещение','Марка двери','Тип двери','Не наша','Дверь стоит','Замок','Ручка','Цилиндр','Доводчик','Статус','Дефектов','Неустранённых']];
-  FLOORS.forEach(f=>f.doors.forEach(d=>{const m=marks[d.id]||{};rows.push([f.bld,f.name,f.elev,d.rooms.join(', '),nm(d),d.type||'',yn(m.ext),(m.ext||m.gone)?'':yn(m.inst),(m.ext||m.gone)?'':yn(m.lock),(m.ext||m.gone)?'':yn(m.handle),(m.ext||m.gone)?'':yn(m.cyl),(m.ext||m.gone)?'':yn(m.closer),ST_TXT[st(d.id)],defsOf(d.id).length,defsOf(d.id).filter(x=>!x.resolved).length])}));
+  FLOORS.forEach(f=>f.doors.forEach(d=>{const m=MK(d.id);rows.push([f.bld,f.name,f.elev,d.rooms.join(', '),nm(d),d.type||'',yn(m.ext),(m.ext||m.gone)?'':yn(m.inst),(m.ext||m.gone)?'':yn(m.lock),(m.ext||m.gone)?'':yn(m.handle),(m.ext||m.gone)?'':yn(m.cyl),(m.ext||m.gone)?'':yn(m.closer),ST_TXT[st(d.id)],defsOf(d.id).length,defsOf(d.id).filter(x=>!x.resolved).length])}));
   download('Ведомость_дверей.csv','﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'text/csv')};
 document.getElementById('bJson').onclick=()=>download('Отметки_дверей.json',JSON.stringify({format:KEY,saved:new Date().toISOString(),marks},null,1),'application/json');
 const fi=document.getElementById('fImp'),im=document.getElementById('impMsg');
@@ -753,7 +755,7 @@ document.getElementById('bXlsx').onclick=async()=>{const m=document.getElementBy
     const w1=mk('Двери',[['Здание',10],['Этаж',9],['Отметка',9],['Помещение',14],['Марка двери',15],['Тип двери',34],['Не наша',8],['Дверь стоит',9],['Замок',8],['Ручка',8],['Цилиндр',9],['Доводчик',10],['Статус',19],['Дефектов',10],['Неустранённых',13]]);
     const w2=mk('Дефекты',[['Здание',10],['Этаж',9],['Помещение',14],['Марка двери',15],['№',5],['Комментарий',40],['Фото',30],['Устранён',10],['Кто снял',16],['Когда снято',16]]);
     let rr=2,miss=0,total=0;
-    for(const f of FLOORS)for(const d of f.doors){const mm=marks[d.id]||{};const L=defsOf(d.id);const s=st(d.id);
+    for(const f of FLOORS)for(const d of f.doors){const mm=MK(d.id);const L=defsOf(d.id);const s=st(d.id);
       const row=w1.addRow([f.bld,f.name,f.elev==='0.000'?'±0.000':f.elev,d.rooms.join(', '),nm(d),d.type||'',yn(mm.ext),(mm.ext||mm.gone)?'':yn(mm.inst),(mm.ext||mm.gone)?'':yn(mm.lock),(mm.ext||mm.gone)?'':yn(mm.handle),(mm.ext||mm.gone)?'':yn(mm.cyl),(mm.ext||mm.gone)?'':yn(mm.closer),ST_TXT[s],L.length,L.filter(x=>!x.resolved).length]);
       fmt(row,{13:SF[s],15:L.some(x=>!x.resolved)?'FFFFC7CE':null});
       for(let i=0;i<L.length;i++){const x=L[i];total++;say(`Готовлю ведомость… фото ${total}`);
