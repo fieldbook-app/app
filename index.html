@@ -667,6 +667,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   html body .sm-mode button{flex:1;border:1px solid #b8c0c9!important}
   html body .sm-open+.sm-open,html body .sm-open+.mp-adm{margin-top:8px!important}
   html body #rp-view{margin-top:8px!important}
+</style>
+<style>
+/* ── stage3p: экраны «Объект» → «Проект» ── */
+html body.scr-obj #report-form > :not(#saha-field):not(#obj-card){display:none!important}
+html body.scr-proj #saha-field,html body.scr-proj #obj-card{display:none!important}
+html body #report-form #tarih-field{display:none!important}
+#proj-bar{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+#proj-bar b{font-size:17px}
+#proj-bar small{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;opacity:.65;font-weight:600}
+html body #form-screen .topbar #hdr-date{font-size:12px;margin-top:4px;color:#8FA3B5!important;letter-spacing:.04em}
+html body #report-form textarea#saha-tanim{min-height:64px;resize:vertical}
+#obj-card .pj-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
 
   /* ===== ICON: фирменный стиль (светлая тема «Стандарт»). Перекрывает старые слои v26–v42. ===== */
   :root{
@@ -866,7 +878,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         <select id="saha-main" aria-label="Şantiye"></select>
         <select id="saha-sub" aria-label="Alt proje" style="display:none;margin-top:8px"></select>
         <select id="saha" name="saha" style="display:none" tabindex="-1" aria-hidden="true"></select>
-        <input type="text" id="saha-tanim" maxlength="80" autocomplete="off" style="margin-top:8px" placeholder="Tanım (isteğe bağlı) — örn. Blok B, 3. kat">
+        <textarea id="saha-tanim" maxlength="160" rows="2" autocomplete="off" style="margin-top:8px" placeholder="Tanım (isteğe bağlı) — örn. Blok B, 3. kat"></textarea>
         <div class="hint" id="saha-hint"></div>
       </div>
 
@@ -1356,7 +1368,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     if (!ok && reporter) $('raporu-giren').value = reporter;
     $('who-name').textContent = reporter ? (pInfo(reporter).id ? pInfo(reporter).id + ' · ' : '') + reporterLabel(reporter) : '';
     try { const key = ok ? reporter : ''; if (updateWho._k !== key || _role0 !== APP_ROLE) { updateWho._k = key; renderSahaOptions(); try { smToggle(); } catch (e2) {} } } catch (e) {}
-    try { const pc = document.querySelector('.pj-card'); if (pc) pc.style.display = smIsAdmin() ? '' : 'none'; } catch (e) {}
+    try { const pc = document.getElementById('pj-main') || document.querySelector('.pj-card'); if (pc) pc.style.display = smIsAdmin() ? '' : 'none'; } catch (e) {}
   }
   $('who-continue').addEventListener('click', async function () {
     const st = $('who-status'), btn = this;
@@ -2338,6 +2350,16 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   Object.assign(L2T, {"Yeni liste yükle":["Yangi ro‘yxat yuklash","Жаңы тизме жүктөө","Бор кардани феҳристи нав"],"Müşterinin yeni Excel listesini seç.":["Mijozning yangi Excel ro‘yxatini tanlang.","Кардардын жаңы Excel тизмесин тандаңыз.","Феҳристи нави Excel-и муштариро интихоб кунед."]});
   Object.assign(L2T, {"Revleri temizle": ["Revizyonlarni tozalash", "Ревизияларды тазалоо", "Тоза кардани ревизияҳо"], "Rev notları temizlendi: ": ["Revizyon qaydlari tozalandi: ", "Ревизия белгилери тазаланды: ", "Қайдҳои ревизия тоза шуданд: "], "Vazgeçildi, hiçbir şey değişmedi.": ["Bekor qilindi, hech narsa o‘zgarmadi.", "Жокко чыгарылды, эч нерсе өзгөргөн жок.", "Бекор шуд, ҳеҷ чиз тағйир наёфт."], "Liste karşılaştırması": ["Ro‘yxatni solishtirish", "Тизмени салыштыруу", "Муқоисаи феҳрист"], "Aynı kalan": ["O‘zgarmagan", "Өзгөрүлбөгөн", "Бетағйир"], "Yeni kapı": ["Yangi eshik", "Жаңы эшик", "Дари нав"], "Değişen": ["O‘zgargan", "Өзгөргөн", "Тағйирёфта"], "Kaydet": ["Saqlash", "Сактоо", "Захира кардан"]});
   Object.assign(L2T, {"Düzenle": ["Tahrirlash", "Оңдоо", "Таҳрир"], "Proje güncellendi: {0}": ["Loyiha yangilandi: {0}", "Долбоор жаңыртылды: {0}", "Лоиҳа нав шуд: {0}"], "korunan işaret": ["saqlangan belgilar", "сакталган белгилер", "аломатҳои нигоҳдошташуда"], "Bu proje eski: orijinal Excel dosyasını bir kez tekrar seç.": ["Bu loyiha eski: asl Excel faylini yana bir marta tanlang.", "Бул долбоор эски: баштапкы Excel файлын дагы бир жолу тандаңыз.", "Ин лоиҳа кӯҳна аст: файли аслии Excelро боз як бор интихоб кунед."], "Şu sütunlarda hiç 1/2 değeri yok, şahmatta görünmez: ": ["Bu ustunlarda 1/2 qiymati yo‘q, shaxmatkada ko‘rinmaydi: ", "Бул мамычаларда 1/2 мааниси жок, шахматкада көрүнбөйт: ", "Дар ин сутунҳо қимати 1/2 нест, дар шахматка намоён намешавад: "]});
+  Object.assign(L2T, {
+    "Alt proje ekle": ["Kichik loyiha qo‘shish", "Суб-долбоор кошуу", "Илова кардани зерлоиҳа"],
+    "Projeyi yönet": ["Loyihani boshqarish", "Долбоорду башкаруу", "Идоракунии лоиҳа"],
+    "Alt proje ekle, projeyi yönet ve montajcılara ata": ["Kichik loyiha qo‘shing, loyihani boshqaring va montajchilarga bering", "Суб-долбоор кошуңуз, долбоорду башкарыңыз жана монтажчыларга бериңиз", "Зерлоиҳа илова кунед, лоиҳаро идора кунед ва ба монтажчиён диҳед"],
+    "Rapor notu: bugün nerede çalışıldı veya ne engel oldu — örn. Blok B, 3. kat; boşluk yok": ["Hisobotga izoh: bugun qayerda ishladingiz yoki nima xalaqit berdi — masalan, B blok, 3-qavat; o‘rinlar yo‘q", "Отчётко эскертүү: бүгүн кайда иштедиңер же эмне тоскоол болду — мис. В блок, 3-кабат; ойдуктар жок", "Шарҳ ба ҳисобот: имрӯз дар куҷо кор кардед ё чӣ халал расонд — масалан, блоки В, ошёнаи 3; ҷойҳо нест"],
+    "Rapor notu": ["Hisobotga izoh", "Отчётко эскертүү", "Шарҳ ба ҳисобот"],
+    "Alt proje": ["Kichik loyiha", "Суб-долбоор", "Зерлоиҳа"],
+    "Nesneler": ["Obyektlar", "Объекттер", "Объектҳо"],
+    "Nesne": ["Obyekt", "Объект", "Объект"]
+  });
   function L2(tr, ru) {
     if (lang === 'tr') return tr; if (lang === 'ru') return ru;
     const x = L2T[tr]; const i = { uz: 0, ky: 1, tg: 2 }[lang];
@@ -3186,9 +3208,9 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   });
   function pjLang() {
     $('sm-add-title').textContent = L2('Şahmat projeleri', 'Проекты шахматки');
-    $('pj-sub').textContent = L2('Yeni proje ekle veya mevcutları yönet', 'Добавьте проект или управляйте имеющимися');
-    $('sm-add').textContent = L2('Proje ekle', 'Добавить проект');
-    $('sm-mng').textContent = L2('Projeleri yönet', 'Управление проектами'); try { $('ob-btn').textContent = L2('Nesneler', 'Объекты'); } catch (e) {} $('sm-assign').textContent = L2('Proje ata', 'Назначить проект'); try { renderServerBox(); } catch (e) {} try { $('saha-tanim').placeholder = L2('Tanım (isteğe bağlı) — örn. Blok B, 3. kat', 'Описание (по желанию) — напр. Блок B, 3 этаж'); } catch (e) {}
+    $('pj-sub').textContent = L2('Alt proje ekle, projeyi yönet ve montajcılara ata', 'Добавьте подпроект, управляйте проектом и назначайте его монтажникам');
+    $('sm-add').textContent = L2('Alt proje ekle', 'Добавить подпроект');
+    $('sm-mng').textContent = L2('Projeyi yönet', 'Управление проектом'); try { $('ob-btn').textContent = L2('Nesneler', 'Объекты'); } catch (e) {} $('sm-assign').textContent = L2('Proje ata', 'Назначить проект'); try { renderServerBox(); } catch (e) {} try { $('saha-tanim').placeholder = L2('Rapor notu: bugün nerede çalışıldı veya ne engel oldu — örn. Blok B, 3. kat; boşluk yok', 'Комментарий к отчёту: где работали сегодня или что помешало — напр. Блок В, 3 этаж; нет проёмов'); } catch (e) {}
     $('rp-view-t').textContent = L2('Raporu gör', 'Посмотреть отчёт'); $('rp-close').textContent = L2('‹ Geri', '‹ Назад'); $('rp-xls').textContent = L2('Excel indir', 'Скачать Excel');
     $('mj-btn').textContent = L2('Montajcı dosyası oluştur', 'Создать файл для монтажников');
     $('sm-xls').textContent = L2('Excel indir', 'Скачать Excel');
@@ -3673,7 +3695,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const proj = await smScopeAsk(selMain, mt && mt[1].split('.')[0] === selMain ? mt[1] : '');
     if (!proj) return;
     if (smProjKeyExact(proj)) {
-      const m = L2('"{0}" zaten kayıtlı. Güncellemek için Projeleri yönet → Yeni liste yükle.', '«{0}» уже есть. Для обновления: Управление проектами → Загрузить новый список.').replace('{0}', proj);
+      const m = L2('"{0}" zaten kayıtlı. Güncellemek için Projeleri yönet → Yeni liste yükle.', '«{0}» уже есть. Для обновления: Управление проектом → Загрузить новый список.').replace('{0}', proj);
       $('sm-file-name').textContent = m; smToast(m); return;
     }
     try { await smAddFlow(await f.arrayBuffer(), f.name, proj, null, false); }
@@ -4510,6 +4532,73 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     tmLoad(); tmTimer = setInterval(tmLoad, 30000);
   }
   $('tm-btn').addEventListener('click', tmOpen);
+
+  // ── stage3p: экраны «Объект» → «Проект», дата в шапке, описание у отправки ──
+  (function () {
+    const form = $('report-form'), sahaF = $('saha-main').closest('.field');
+    sahaF.id = 'saha-field';
+    const tf = $('tarih').closest('.field'); if (tf) tf.id = 'tarih-field';
+    const pjMain = form.querySelector('.pj-card'); pjMain.id = 'pj-main';
+    // карточка экрана объекта: «Объекты», «Команда»
+    const oc = document.createElement('div'); oc.className = 'pj-card'; oc.id = 'obj-card'; oc.style.margin = '0 0 14px';
+    oc.innerHTML = '<div class="pj-head"><div><div class="pj-t" id="oc-t"></div><div class="pj-s" id="oc-s"></div></div><div class="pj-btns" id="oc-btns"></div></div>';
+    sahaF.parentNode.insertBefore(oc, sahaF.nextSibling);
+    $('oc-btns').appendChild($('ob-btn')); $('oc-btns').appendChild($('tm-btn'));
+    // строка экрана проекта: ‹ Объекты · номер
+    const bar = document.createElement('div'); bar.id = 'proj-bar';
+    bar.innerHTML = '<button type="button" class="pj-b" id="proj-back"></button><div><small id="proj-lbl"></small><b id="proj-name"></b></div>';
+    form.insertBefore(bar, form.firstChild);
+    // подпроект — на экране проекта
+    const sf = document.createElement('div'); sf.className = 'field'; sf.id = 'sub-field';
+    sf.innerHTML = '<label for="saha-sub" id="sub-lbl"></label>';
+    form.insertBefore(sf, bar.nextSibling);
+    sf.appendChild($('saha-sub')); $('saha-sub').style.marginTop = '0'; sf.appendChild($('saha-hint'));
+    // описание — в блок отчёта, перед «Отправить отчёт»
+    const nf = document.createElement('div'); nf.className = 'field'; nf.id = 'note-field';
+    nf.innerHTML = '<label for="saha-tanim" id="note-lbl"></label>';
+    form.insertBefore(nf, $('submit-btn')); nf.appendChild($('saha-tanim')); $('saha-tanim').style.marginTop = '0';
+    // дата — в шапке
+    const hd = document.createElement('div'); hd.id = 'hdr-date';
+    const tb = document.querySelector('#form-screen .topbar .title'); if (tb) tb.parentNode.insertBefore(hd, tb.nextSibling);
+    function dateTxt() { const v = $('tarih').value; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); hd.textContent = m ? m[3] + '.' + m[2] + '.' + m[1] : ''; }
+    let back = false;
+    function texts() {
+      $('oc-t').textContent = L2('Nesneler ve ekip', 'Объекты и команда');
+      $('oc-s').textContent = L2('Nesne oluştur, düzenle; kim çalışıyor', 'Создать или изменить объект; кто сейчас работает');
+      $('proj-back').textContent = L2('‹ Nesneler', '‹ Объекты');
+      $('proj-lbl').textContent = L2('Nesne', 'Объект');
+      $('sub-lbl').textContent = L2('Alt proje', 'Подпроект');
+      $('note-lbl').textContent = L2('Rapor notu', 'Описание к отчёту');
+    }
+    function scr() {
+      const logged = document.body.classList.contains('has-who'), main = $('saha-main').value;
+      const proj = logged && !!main && !back;
+      document.body.classList.toggle('scr-proj', proj);
+      document.body.classList.toggle('scr-obj', logged && !proj);
+      $('proj-name').textContent = main || '';
+      sf.style.display = $('saha-sub').style.display === 'none' ? 'none' : '';
+      nf.style.display = $('submit-btn').style.display === 'none' ? 'none' : '';
+      let adm = false; try { adm = smIsAdmin(); } catch (e) {}
+      let mgr = false; try { mgr = mpIsMgr(); } catch (e) {}
+      oc.style.display = adm || mgr ? '' : 'none';
+      $('ob-btn').style.display = adm ? '' : 'none';
+      dateTxt(); texts();
+    }
+    $('saha-main').addEventListener('change', function () { back = false; scr(); });
+    $('proj-back').addEventListener('click', function () {
+      back = false;
+      $('saha-main').value = ''; try { fillSahaSub(''); } catch (e) {}
+      sahaInput.value = ''; applySahaSelection();
+      scr(); window.scrollTo(0, 0);
+    });
+    const _ua = applySahaSelection; applySahaSelection = function () { const r = _ua.apply(this, arguments); try { scr(); } catch (e) {} return r; };
+    const _uw = updateWho; updateWho = function () { const r = _uw.apply(this, arguments); try { scr(); } catch (e) {} return r; };
+    const _st = smToggle; smToggle = function () { const r = _st.apply(this, arguments); try { scr(); } catch (e) {} return r; };
+    const _pl = pjLang; pjLang = function () { const r = _pl.apply(this, arguments); try { scr(); } catch (e) {} return r; };
+    document.querySelectorAll('.lang-dd').forEach(function (d) { d.addEventListener('click', function () { setTimeout(scr, 50); }); });
+    setInterval(dateTxt, 60000);
+    scr();
+  })();
 
   // ── Gönder ──
 
