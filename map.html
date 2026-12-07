@@ -348,7 +348,8 @@ let _DX=null;
 function MK(id){const m=marks[id]||{};if('ext' in m)return m;if(!_DX){_DX={};FLOORS.forEach(f=>f.doors.forEach(d=>{if(d.ext)_DX[d.id]=1}))}return _DX[id]?Object.assign({},m,{ext:true}):m}
 function st(id){const m=MK(id);if(m.gone)return 4;if(m.ext)return 3;return IM.doorSt(id)}
 const ST_TXT=['не стоит','не полный комплект','готово','не наша','убрана по проекту'];
-const nm=d=>(d.mark||'Без марки')+(d.n?' · №'+d.n:'');
+const dnum=n=>/^\d/.test(String(n))?'№'+n:String(n);   // BASE64 — без «№», 420.02-069 — с «№»
+const nm=d=>(d.mark||'Без марки')+(d.n?' · '+dnum(d.n):'');
 const counted=()=>F.doors.filter(d=>st(d.id)<3);
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -384,7 +385,7 @@ function showFloor(i,keepView,keepSel){
   [['light','ly-light'],['med','ly-med'],['door','ly-door'],['dark','ly-dark']].forEach(([k,c])=>{
     if(F.layers[k]) el('path',{d:F.layers[k],class:'ly '+c},vp)});
   const gT=el('g',{},vp);
-  F.doors.forEach(d=>{if(!d.mark||(d.tx==null&&!d.custom))return;const tx=d.tx!=null?d.tx:d.x+42,ty=d.ty!=null?d.ty:d.y+7;const t=el('text',{x:tx,y:ty,class:'dmark',transform:d.rot?`rotate(${-d.rot} ${tx} ${ty})`:''},gT);t.dataset.cx=tx;t.dataset.cy=ty;t.textContent=d.mark;if(d.n){const q=el('tspan',{class:'dnum',dx:8},t);q.textContent='№'+d.n}});
+  F.doors.forEach(d=>{if(!d.mark||(d.tx==null&&!d.custom))return;const tx=d.tx!=null?d.tx:d.x+42,ty=d.ty!=null?d.ty:d.y+7;const t=el('text',{x:tx,y:ty,class:'dmark',transform:d.rot?`rotate(${-d.rot} ${tx} ${ty})`:''},gT);t.dataset.cx=tx;t.dataset.cy=ty;t.textContent=d.mark;if(d.n){const q=el('tspan',{class:'dnum',dx:8},t);q.textContent=dnum(d.n)}});
   const gL=el('g',{},vp);
   F.rooms.forEach(r=>{const g=el('g',{class:'rlab'},gL);const w=Math.max(90,r.id.length*21+28);
     el('rect',{x:r.x-w/2,y:r.y-24,width:w,height:48,rx:24},g);const t=el('text',{x:r.x,y:r.y},g);t.textContent=r.id;g.dataset.cx=r.x;g.dataset.cy=r.y});
@@ -513,7 +514,7 @@ const q=document.getElementById('q'),res=document.getElementById('res');
 const norm=s=>s.toLowerCase().replace(/\s/g,'').replace(/a/g,'а');
 q.oninput=()=>{const v=norm(q.value);if(!v){res.innerHTML='';return}const out=[];
   FLOORS.forEach((f,fi)=>{f.rooms.forEach(r=>{if(norm(r.id).includes(v))out.push({fi,t:'r',id:r.id,label:'№ '+r.id,sub:fl(f)})});
-    f.doors.forEach(d=>{if(d.mark&&(norm(d.mark).includes(v)||(d.n&&('№'+d.n===v||String(d.n)===v))))out.push({fi,t:'d',id:d.id,label:nm(d),sub:fl(f)+(d.rooms.length?' · '+d.rooms.join(', '):'')})})});
+    f.doors.forEach(d=>{if(d.mark&&(norm(d.mark).includes(v)||(d.n&&(norm('№'+d.n)===v||norm(String(d.n))===v||(/^[a-z]/i.test(String(d.n))&&/^\d+$/.test(v)&&String(d.n).replace(/^\D+/,'')===v)))))out.push({fi,t:'d',id:d.id,label:nm(d),sub:fl(f)+(d.rooms.length?' · '+d.rooms.join(', '):'')})})});
   res.innerHTML=out.slice(0,60).map((o,i)=>`<div data-i="${i}"><span>${esc(o.label)}</span><small>${esc(o.sub)}</small></div>`).join('')||'<small style="padding:6px 10px;color:var(--steel)">Ничего не найдено</small>';
   res.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{const o=out[+e.dataset.i];if(FLOORS[o.fi]!==F)showFloor(o.fi);select(o.t,o.id,true)})};
 // export / import
@@ -651,7 +652,7 @@ function renderReqs(){const p=document.getElementById('reqPanel');if(!p)return;i
   const L=Object.values(DEFS).filter(x=>x.req).sort((a,b)=>(a.req.t||0)-(b.req.t||0));p.hidden=false;
   const box=document.getElementById('reqList');
   if(!L.length){p.hidden=true;box.innerHTML='';return}
-  box.innerHTML=L.map(x=>{const z=DIDX[x.door];const nm=z?((z.d.mark||'Без марки')+(z.d.n?' · №'+z.d.n:'')+' · '+z.f.bld+' · '+z.f.name):x.door;
+  box.innerHTML=L.map(x=>{const z=DIDX[x.door];const nm=z?((z.d.mark||'Без марки')+(z.d.n?' · '+dnum(z.d.n):'')+' · '+z.f.bld+' · '+z.f.name):x.door;
     return `<button data-go="${esc(x.door)}">${esc(nm)}<small>${esc(x.req.who||'')} · ${fdt(x.req.t)}: ${esc(x.req.why||'')}</small></button>`}).join('');
   box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>window.mapGoto(b.dataset.go))}
 function defMsg(t,ok){const m=document.getElementById('defMsg');if(!m)return;m.hidden=false;m.className='msg '+(ok?'ok':'err');m.textContent=t}
