@@ -1031,6 +1031,15 @@ html body #report-form textarea#saha-tanim{min-height:64px;resize:vertical}
   let TEST_ROSTER = (function () { try { return JSON.parse(localStorage.getItem('icon_roster_v1') || '{}') || {}; } catch (e) { return {}; } })();
   function setRoster(r) { TEST_ROSTER = r || {}; try { localStorage.setItem('icon_roster_v1', JSON.stringify(TEST_ROSTER)); } catch (e) {} }
   function rosterOv() { return {}; }   // назначения хранятся в таблице «Сотрудники»
+  // доступ монтажника: в «Объекты» — проект целиком (405) или подпроекты (405.01)
+  function accCan(k) {
+    if (APP_ROLE !== 'montajci' || !reporter) return true; const pi = pInfo(reporter); if (pi.rol === 'Yönetici') return true;
+    k = String(k || ''); const main = k.split('.')[0], a = (pi.sahalar || []).map(String);
+    if (a.indexOf(main) >= 0) return true;
+    if (k === main) return a.some(function (x) { return x.split('.')[0] === main; });
+    return a.indexOf(k) >= 0;
+  }
+  function accWhole(main) { if (APP_ROLE !== 'montajci' || !reporter) return true; const pi = pInfo(reporter); return pi.rol === 'Yönetici' || (pi.sahalar || []).map(String).indexOf(String(main)) >= 0; }
   function pInfo(tr) {
     const b = TEST_ROSTER[tr] || { id: '', rol: 'Montajcı', sahalar: [] }, ov = rosterOv();
     return ov[tr] ? Object.assign({}, b, { sahalar: ov[tr] }) : b;
@@ -1503,7 +1512,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     try { Object.keys(smIdx()).forEach(function (k) { ensureSaha(k); }); } catch (e) {}
     const cur = sahaInput.value;
     const names = Object.keys(sahalar).map(function (k) { return sahalar[k].name; })
-      .filter(function (n) { if (APP_ROLE !== 'montajci' || !reporter) return true; const pi = pInfo(reporter); return pi.rol === 'Yönetici' || pi.sahalar.indexOf(String(n).split('.')[0]) >= 0; })
+      .filter(function (n) { if (APP_ROLE !== 'montajci' || !reporter) return true; return accCan(n); })
       .sort(function (a, b) { return a.localeCompare(b, 'tr', { numeric: true }); });
     sahaInput.innerHTML = '<option value="" disabled selected>' + escapeHtml(t('select')) + '</option>' +
       names.map(function (n) { return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>'; }).join('');
@@ -1535,7 +1544,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   function fillSahaSub(main) {
     const sS = $('saha-sub'), subs = (main && sahaSt.subs[main]) || [], cur = sS.value;
     if (!subs.length) { sS.style.display = 'none'; sS.innerHTML = ''; return false; }
-    const allOpt = smProjKeyExact(main) && subs.indexOf(main) < 0 ? '<option value="' + escapeHtml(main) + '">' + escapeHtml(main + ' — ' + L2('genel', 'общий')) + '</option>' : '';
+    const allOpt = smProjKeyExact(main) && subs.indexOf(main) < 0 && accWhole(main) ? '<option value="' + escapeHtml(main) + '">' + escapeHtml(main + ' — ' + L2('genel', 'общий')) + '</option>' : '';
     sS.innerHTML = '<option value="" disabled selected>' + escapeHtml(L2('Alt proje seçin…', 'Выберите подпроект…')) + '</option>' + allOpt + subs.map(function (n) { return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>'; }).join('');
     sS.style.display = ''; if (cur && (subs.indexOf(cur) >= 0 || (allOpt && cur === main))) sS.value = cur;
     return true;
@@ -2351,6 +2360,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   Object.assign(L2T, {"Oda": ["Xona", "Бөлмө", "Хона"], "Oda no (isteğe bağlı)": ["Xona raqami (ixtiyoriy)", "Бөлмө номери (милдеттүү эмес)", "Рақами хона (ихтиёрӣ)"], "Önce aşağıdan \"Evet\"e bas.": ["Avval pastdagi \"Ha\" tugmasini bosing.", "Адегенде төмөндөгү «Ооба» баскычын басыңыз.", "Аввал \"Бале\"-ро дар поён зер кунед."], "Bu sütun kapı no sütunu.": ["Bu eshik raqami ustuni.", "Бул эшик номери мамычасы.", "Ин сутуни рақами дар аст."], "Bu sütun oda sütunu.": ["Bu xona ustuni.", "Бул бөлмө мамычасы.", "Ин сутуни хона аст."], "Oda numarası da eklensin mi?": ["Xona raqami ham qo‘shilsinmi?", "Бөлмө номери да кошулсунбу?", "Рақами хона низ илова шавад?"], "Evet": ["Ha", "Ооба", "Бале"], "Hayır": ["Yo‘q", "Жок", "Не"], "İleri için: Evet ya da Hayır seç. Evet ise oda no sütununa da tıkla.": ["Keyingisi uchun: \"Ha\" yoki \"Yo‘q\"ni tanlang. \"Ha\" bo‘lsa, xona raqami ustuniga ham bosing.", "Улантуу үчүн: «Ооба» же «Жок» тандаңыз. «Ооба» болсо, бөлмө номери мамычасын да басыңыз.", "Барои идома: \"Бале\" ё \"Не\"-ро интихоб кунед. Агар \"Бале\" бошад, ба сутуни рақами хона низ зер кунед."], "Önce Evet ya da Hayır seç. Evet ise oda no sütununa tıkla.": ["Avval \"Ha\" yoki \"Yo‘q\"ni tanlang. \"Ha\" bo‘lsa, xona raqami ustuniga bosing.", "Адегенде «Ооба» же «Жок» тандаңыз. «Ооба» болсо, бөлмө номери мамычасын басыңыз.", "Аввал \"Бале\" ё \"Не\"-ро интихоб кунед. Агар \"Бале\" бошад, ба сутуни рақами хона зер кунед."], "1 adet": ["1 dona", "1 даана", "1 дона"], "2 adet": ["2 dona", "2 даана", "2 дона"], "Kalanı ekle": ["Qolganini qo‘shish", "Калганын кошуу", "Бақияро илова кардан"], "Geri al": ["Qaytarish", "Кайтаруу", "Бозгардонидан"], "Teslimi geri al": ["Topshirishni qaytarish", "Тапшырууну кайтаруу", "Бозгардонидани супорида"], "Takılan parçaların hepsi teslim edildi. Kalan için önce montajı işaretle.": ["O‘rnatilgan barcha qismlar topshirilgan. Qolgani uchun avval montajni belgilang.", "Орнотулган бөлүктөрдүн баары тапшырылды. Калганы үчүн адегенде монтажды белгилеңиз.", "Ҳамаи қисмҳои насбшуда супорида шуданд. Барои бақия аввал насбро қайд кунед."]});
   Object.assign(L2T, {"Yeni liste yükle":["Yangi ro‘yxat yuklash","Жаңы тизме жүктөө","Бор кардани феҳристи нав"],"Müşterinin yeni Excel listesini seç.":["Mijozning yangi Excel ro‘yxatini tanlang.","Кардардын жаңы Excel тизмесин тандаңыз.","Феҳристи нави Excel-и муштариро интихоб кунед."]});
   Object.assign(L2T, {"Şahmat silindi: {0}": ["Shaxmatka o‘chirildi: {0}", "Шахматка өчүрүлдү: {0}", "Шахматка нест карда шуд: {0}"], "Şahmat": ["Shaxmatka", "Шахматка", "Шахматка"], "şahmat": ["shaxmatka", "шахматка", "шахматка"], " şahmat": [" shaxmatka", " шахматка", " шахматка"], "Şahmat ata": ["Shaxmatkani berish", "Шахматканы берүү", "Шахматкаро додан"], "Şahmatları sadece yetkili kişi yönetebilir.": ["Shaxmatkalarni faqat vakolatli shaxs boshqara oladi.", "Шахматкаларды ыйгарым укуктуу адам гана башкара алат.", "Шахматкаҳоро танҳо шахси салоҳиятдор идора карда метавонад."], "Proje şahmatı": ["Loyiha shaxmatkasi", "Долбоордун шахматкасы", "Шахматкаи лоиҳа"], "Alt proje ekle, şahmatı yönet ve montajcılara ata": ["Kichik loyiha qo‘shing, shaxmatkani boshqaring va montajchilarga bering", "Суб-долбоор кошуңуз, шахматканы башкарыңыз жана монтажчыларга бериңиз", "Зерлоиҳа илова кунед, шахматкаро идора кунед ва ба монтажчиён диҳед"], "Şahmatı yönet": ["Shaxmatkani boshqarish", "Шахматканы башкаруу", "Идоракунии шахматка"], "Şahmat eklemeyi sadece yetkili kişi yapabilir.": ["Shaxmatka qo‘shishni faqat vakolatli shaxs bajara oladi.", "Шахматка кошууну ыйгарым укуктуу адам гана аткара алат.", "Илова кардани шахматкаро танҳо шахси салоҳиятдор иҷро карда метавонад."], "Şahmat güncellendi: {0}": ["Shaxmatka yangilandi: {0}", "Шахматка жаңыртылды: {0}", "Шахматка нав шуд: {0}"], "Şahmat eklendi: {0}": ["Shaxmatka qo‘shildi: {0}", "Шахматка кошулду: {0}", "Шахматка илова карда шуд: {0}"], "Bu şahmat eski: orijinal Excel dosyasını bir kez tekrar seç.": ["Bu shaxmatka eski: asl Excel faylini yana bir marta tanlang.", "Бул шахматка эски: баштапкы Excel файлын дагы бир жолу тандаңыз.", "Ин шахматка кӯҳна аст: файли аслии Excelро боз як бор интихоб кунед."], "Projeler": ["Loyihalar", "Долбоорлор", "Лоиҳаҳо"], "‹ Projeler": ["‹ Loyihalar", "‹ Долбоорлор", "‹ Лоиҳаҳо"], "Yeni proje": ["Yangi loyiha", "Жаңы долбоор", "Лоиҳаи нав"], "Projeler ve ekip": ["Loyihalar va jamoa", "Долбоорлор жана команда", "Лоиҳаҳо ва даста"], "Proje haritası": ["Loyiha xaritasi", "Долбоордун картасы", "Харитаи лоиҳа"], "Henüz şahmat yok.": ["Hozircha shaxmatka yo‘q.", "Азырынча шахматка жок.", "Ҳоло шахматка нест."], "Bu projede henüz şahmat yok: ": ["Bu loyihada hozircha shaxmatka yo‘q: ", "Бул долбоордо азырынча шахматка жок: ", "Дар ин лоиҳа ҳоло шахматка нест: "]});
+  Object.assign(L2T, {"Projenin alt projeleri": ["Loyihaning kichik loyihalari", "Долбоордун суб-долбоорлору", "Зерлоиҳаҳои лоиҳа"], "Alt proje ekle, alt projeleri yönet ve montajcı ata": ["Kichik loyiha qo‘shing, kichik loyihalarni boshqaring va montajchilarni tayinlang", "Суб-долбоор кошуңуз, суб-долбоорлорду башкарыңыз жана монтажчыларды дайындаңыз", "Зерлоиҳа илова кунед, зерлоиҳаҳоро идора кунед ва монтажчиёнро таъин кунед"], "Alt projeleri yönet": ["Kichik loyihalarni boshqarish", "Суб-долбоорлорду башкаруу", "Идоракунии зерлоиҳаҳо"], "Alt proje ata": ["Kichik loyihani tayinlash", "Суб-долбоорду дайындоо", "Таъини зерлоиҳа"], "Alt proje silindi: {0}": ["Kichik loyiha o‘chirildi: {0}", "Суб-долбоор өчүрүлдү: {0}", "Зерлоиҳа нест карда шуд: {0}"], "Alt proje güncellendi: {0}": ["Kichik loyiha yangilandi: {0}", "Суб-долбоор жаңыртылды: {0}", "Зерлоиҳа нав шуд: {0}"], "Alt proje eklendi: {0}": ["Kichik loyiha qo‘shildi: {0}", "Суб-долбоор кошулду: {0}", "Зерлоиҳа илова карда шуд: {0}"], "Alt projeleri sadece yetkili kişi yönetebilir.": ["Kichik loyihalarni faqat vakolatli shaxs boshqara oladi.", "Суб-долбоорлорду ыйгарым укуктуу адам гана башкара алат.", "Зерлоиҳаҳоро танҳо шахси салоҳиятдор идора карда метавонад."], "Alt proje eklemeyi sadece yetkili kişi yapabilir.": ["Kichik loyiha qo‘shishni faqat vakolatli shaxs bajara oladi.", "Суб-долбоор кошууну ыйгарым укуктуу адам гана аткара алат.", "Илова кардани зерлоиҳаро танҳо шахси салоҳиятдор иҷро карда метавонад."], "tüm proje": ["butun loyiha", "бүт долбоор", "тамоми лоиҳа"], "Bu projede alt proje yok.": ["Loyihada kichik loyiha yo‘q.", "Долбоордо суб-долбоор жок.", "Лоиҳа зерлоиҳа надорад."], "Bu projede henüz alt proje yok: ": ["Loyihada hozircha kichik loyiha yo‘q: ", "Долбоордо азырынча суб-долбоор жок: ", "Дар лоиҳа ҳоло зерлоиҳа нест: "], "Henüz alt proje yok.": ["Hozircha kichik loyiha yo‘q.", "Азырынча суб-долбоор жок.", "Ҳоло зерлоиҳа нест."], "alt proje": ["kichik loyiha", "суб-долбоор", "зерлоиҳа"], "genel": ["umumiy", "жалпы", "умумӣ"], "Oluşturuldu. Montajcılara «Alt proje ata» ile verin.": ["Yaratildi. Montajchilarga «Kichik loyihani tayinlash» orqali bering.", "Түзүлдү. Монтажчыларга «Суб-долбоорду дайындоо» аркылуу бериңиз.", "Сохта шуд. Ба монтажчиён тавассути «Таъини зерлоиҳа» диҳед."]});
   Object.assign(L2T, {"Şahmat yok — gerekirse \"Plandan şahmat oluştur\" düğmesine basın.": ["Shaxmatka yo‘q — kerak bo‘lsa «Создать шахматку из плана» tugmasini bosing.", "Шахматка жок — керек болсо «Создать шахматку из плана» баскычын басыңыз.", "Шахматка нест — дар ҳолати зарурӣ тугмаи «Создать шахматку из плана»-ро зер кунед."], "Önce alt proje seçin": ["Avval kichik loyihani tanlang", "Адегенде суб-долбоорду тандаңыз", "Аввал зерлоиҳаро интихоб кунед"]});
   Object.assign(L2T, {"Revleri temizle": ["Revizyonlarni tozalash", "Ревизияларды тазалоо", "Тоза кардани ревизияҳо"], "Rev notları temizlendi: ": ["Revizyon qaydlari tozalandi: ", "Ревизия белгилери тазаланды: ", "Қайдҳои ревизия тоза шуданд: "], "Vazgeçildi, hiçbir şey değişmedi.": ["Bekor qilindi, hech narsa o‘zgarmadi.", "Жокко чыгарылды, эч нерсе өзгөргөн жок.", "Бекор шуд, ҳеҷ чиз тағйир наёфт."], "Liste karşılaştırması": ["Ro‘yxatni solishtirish", "Тизмени салыштыруу", "Муқоисаи феҳрист"], "Aynı kalan": ["O‘zgarmagan", "Өзгөрүлбөгөн", "Бетағйир"], "Yeni kapı": ["Yangi eshik", "Жаңы эшик", "Дари нав"], "Değişen": ["O‘zgargan", "Өзгөргөн", "Тағйирёфта"], "Kaydet": ["Saqlash", "Сактоо", "Захира кардан"]});
   Object.assign(L2T, {"Düzenle": ["Tahrirlash", "Оңдоо", "Таҳрир"], "Proje güncellendi: {0}": ["Loyiha yangilandi: {0}", "Долбоор жаңыртылды: {0}", "Лоиҳа нав шуд: {0}"], "korunan işaret": ["saqlangan belgilar", "сакталган белгилер", "аломатҳои нигоҳдошташуда"], "Bu proje eski: orijinal Excel dosyasını bir kez tekrar seç.": ["Bu loyiha eski: asl Excel faylini yana bir marta tanlang.", "Бул долбоор эски: баштапкы Excel файлын дагы бир жолу тандаңыз.", "Ин лоиҳа кӯҳна аст: файли аслии Excelро боз як бор интихоб кунед."], "Şu sütunlarda hiç 1/2 değeri yok, şahmatta görünmez: ": ["Bu ustunlarda 1/2 qiymati yo‘q, shaxmatkada ko‘rinmaydi: ", "Бул мамычаларда 1/2 мааниси жок, шахматкада көрүнбөйт: ", "Дар ин сутунҳо қимати 1/2 нест, дар шахматка намоён намешавад: "]});
@@ -2894,7 +2904,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     if (smProj === k) { smWb = null; smProj = ''; smSheets = []; smSel = {}; smUndo = {}; smTes = {}; smTesUndo = {}; smSok = {}; smSokUndo = {}; smHaz = {}; smHazUndo = {}; smCur = ''; $('sm-file-name').textContent = ''; $('sm-open-btn').disabled = true; smRenderSum(); }
     if (norm(sahaInput.value) === nk) { sahaInput.value = ''; }
     renderSahaOptions();
-    smToast(L2('Şahmat silindi: {0}', 'Шахматка удалена: {0}').replace('{0}', k));
+    smToast(L2('Alt proje silindi: {0}', 'Подпроект удалён: {0}').replace('{0}', k));
   }
   let pjTab = 'list', pjViewProj = '';
   async function pjViewRender(box) {
@@ -2906,7 +2916,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const names = []; sheets.forEach(function (sh) { sh.items.forEach(function (it) { if (!it.door && names.indexOf(it.name) < 0) names.push(it.name); }); });
     const v = smViewGet(pjViewProj) || {}, hide = v.hide || [];
     wrap.innerHTML = '<div class="pj-s" style="margin:8px 0">' + L2('Personelin göreceği kolonları işaretle. Kapı sütunu her zaman görünür.', 'Отметьте столбцы, которые увидит персонал. Столбец двери виден всегда.') + '</div>' +
-      '<div class="pj-row"><span class="pj-n">' + L2('Şahmat', 'Шахматка') + '</span><select id="pj-vsel" style="width:auto">' + keys.map(function (k) { return '<option' + (k === pjViewProj ? ' selected' : '') + '>' + escapeHtml(k) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="pj-row"><span class="pj-n">' + L2('Alt proje', 'Подпроект') + '</span><select id="pj-vsel" style="width:auto">' + keys.map(function (k) { return '<option' + (k === pjViewProj ? ' selected' : '') + '>' + escapeHtml(k) + '</option>'; }).join('') + '</select></div>' +
       '<div class="mp-acclist" id="pj-vcols"><label class="mp-ac"><input type="checkbox" data-kat="1"' + (v.hideKat ? '' : ' checked') + '> ' + L2('Kat', 'Этаж') + '</label>' +
       (sheets.some(function (sh) { return sh.roomCol; }) ? '<label class="mp-ac"><input type="checkbox" data-room="1"' + (v.hideRoom ? '' : ' checked') + '> ' + L2('Oda', 'Комната') + '</label>' : '') +
       names.map(function (n) { return '<label class="mp-ac"><input type="checkbox" data-n="' + escapeHtml(n) + '"' + (hide.indexOf(n) < 0 ? ' checked' : '') + '> ' + escapeHtml(n) + '</label>'; }).join('') + '</div>' +
@@ -2922,8 +2932,9 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   }
   // шахматки только выбранного проекта (405 → 405, 405.01 …); без выбора — все
   function pjKeysCur(ix) { const main = (typeof mpMain === 'function' && mpMain()) || ''; return Object.keys(ix).filter(function (k) { return !main || String(k).split('.')[0] === main; }); }
-  function pjNoneTxt() { const main = (typeof mpMain === 'function' && mpMain()) || ''; return main ? L2('Bu projede henüz şahmat yok: ', 'У проекта нет шахматки: ') + main : L2('Henüz şahmat yok.', 'Шахматок пока нет.'); }
-  function smRuPl(n) { const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? 'шахматка' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'шахматки' : 'шахматок'; }
+  function pjNoneTxt() { const main = (typeof mpMain === 'function' && mpMain()) || ''; return main ? L2('Bu projede henüz alt proje yok: ', 'У проекта пока нет подпроектов со спецификацией: ') + main : L2('Henüz alt proje yok.', 'Подпроектов пока нет.'); }
+  function pjLbl(k) { return String(k).indexOf('.') < 0 ? k + ' — ' + L2('genel', 'общий') : k; }
+  function smRuPl(n) { const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? 'подпроект' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'подпроекта' : 'подпроектов'; }
   function smProjList() {
     const box = $('sm-proj-list'); box.style.display = pjOpen ? 'block' : 'none'; box.innerHTML = '';
     if (!pjOpen) return;
@@ -2934,14 +2945,14 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const groups = {}, gorder = [];
     keys.forEach(function (k) { const g = k.split('.')[0]; if (!groups[g]) { groups[g] = []; gorder.push(g); } groups[g].push(k); });
     const sel = document.createElement('div'); sel.className = 'pj-row';
-    sel.innerHTML = '<span class="pj-n">' + L2('Şahmat', 'Шахматка') + '</span><select id="pj-sel" style="width:auto;min-width:160px">' +
-      gorder.map(function (g) { const opts = groups[g].map(function (k) { return '<option value="' + escapeHtml(k) + '"' + (k === pjSel ? ' selected' : '') + '>' + escapeHtml(k) + '</option>'; }).join(''); return groups[g].length > 1 || gorder.length > 1 ? '<optgroup label="' + escapeHtml(g) + '">' + opts + '</optgroup>' : opts; }).join('') +
-      '</select><span class="pj-m">' + keys.length + ' ' + (lang === 'ru' ? smRuPl(keys.length) : L2('şahmat', 'шахматок')) + '</span>';
+    sel.innerHTML = '<span class="pj-n">' + L2('Alt proje', 'Подпроект') + '</span><select id="pj-sel" style="width:auto;min-width:160px">' +
+      gorder.map(function (g) { const opts = groups[g].map(function (k) { return '<option value="' + escapeHtml(k) + '"' + (k === pjSel ? ' selected' : '') + '>' + escapeHtml(pjLbl(k)) + '</option>'; }).join(''); return groups[g].length > 1 || gorder.length > 1 ? '<optgroup label="' + escapeHtml(g) + '">' + opts + '</optgroup>' : opts; }).join('') +
+      '</select><span class="pj-m">' + keys.length + ' ' + (lang === 'ru' ? smRuPl(keys.length) : L2('alt proje', 'подпроектов')) + '</span>';
     box.appendChild(sel);
     sel.querySelector('select').addEventListener('change', function () { pjSel = this.value; pjAsk = ''; smProjList(); });
     [pjSel].forEach(function (k) {
       const r = document.createElement('div'); r.className = 'pj-row';
-      const info = '<div><span class="pj-n">' + escapeHtml(k) + '</span><span class="pj-m">' + ix[k].n + ' ' + L2('kapı', 'дверей') + ' · ' + escapeHtml(ix[k].file || '') + '</span></div>';
+      const info = '<div><span class="pj-n">' + escapeHtml(pjLbl(k)) + '</span><span class="pj-m">' + ix[k].n + ' ' + L2('kapı', 'дверей') + ' · ' + escapeHtml(ix[k].file || '') + '</span></div>';
       if (pjAsk === k) {
         r.innerHTML = info + '<div><span class="pj-q">' + L2('Silinsin mi?', 'Удалить?') + '</span><button type="button" class="pj-b danger" data-y="1">' + L2('Evet, sil', 'Да, удалить') + '</button> <button type="button" class="pj-b" data-n="1">' + L2('Vazgeç', 'Отмена') + '</button></div>';
         r.querySelector('[data-y]').addEventListener('click', function () { pjAsk = ''; smProjDel(k); smProjList(); });
@@ -2963,6 +2974,11 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const mains = {}; Object.keys(sahalar).map(function (k) { return sahalar[k].name; }).concat(Object.keys(smIdx())).forEach(function (n) { mains[String(n).split('.')[0]] = 1; });
     const list = Object.keys(mains).sort(function (a, b) { return a.localeCompare(b, 'tr', { numeric: true }); });
     const users = Object.keys(TEST_ROSTER).filter(function (n) { return TEST_ROSTER[n].rol === 'Montajcı'; });
+    const pjMain = mpMain(), pjSubs = pjMain ? (sahaSt.subs[pjMain] || []).slice() : [];
+    const alist = pjMain ? [pjMain].concat(pjSubs) : list;
+    const inPj = function (x) { return !pjMain || String(x).split('.')[0] === pjMain; };
+    const whole = L2('tüm proje', 'весь проект');
+    const curTxt = function (n) { const a = cur[n].filter(inPj); return a.map(function (x) { return x === pjMain ? x + ' — ' + whole : x; }).join(', ') || '—'; };
     const cur = {}; users.forEach(function (n) { cur[n] = pInfo(n).sahalar.slice(); });
     let sel = 0;
     const o = document.createElement('div');
@@ -2971,15 +2987,19 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     o.appendChild(box); document.body.appendChild(o);
     function draw() {
       const _l = box.querySelector('[data-pane=l]'), _r = box.querySelector('[data-pane=r]'), sl = _l ? _l.scrollTop : 0, sr = _r ? _r.scrollTop : 0;
-      box.innerHTML = '<div style="font-weight:700;font-size:16px;margin-bottom:8px">' + escapeHtml(L2('Şahmat ata', 'Назначить шахматку')) + '</div>' +
+      box.innerHTML = '<div style="font-weight:700;font-size:16px;margin-bottom:8px">' + escapeHtml(L2('Alt proje ata', 'Назначить подпроект') + (pjMain ? ' · ' + pjMain : '')) + '</div>' +
         '<div style="flex:1;display:flex;gap:10px;min-height:0"><div data-pane="l" style="width:46%;overflow:auto;border:1px solid #ccc;border-radius:8px">' +
-        users.map(function (n, i) { return '<div data-i="' + i + '" style="padding:9px 8px;border-bottom:1px solid #eee;font-size:14px;cursor:pointer;' + (i === sel ? 'background:#e5e5e5;font-weight:700' : '') + '">' + escapeHtml(pInfo(n).id + ' · ' + n) + '<div style="font-size:11px;font-weight:400">' + escapeHtml(cur[n].join(', ') || '—') + '</div></div>'; }).join('') +
+        users.map(function (n, i) { return '<div data-i="' + i + '" style="padding:9px 8px;border-bottom:1px solid #eee;font-size:14px;cursor:pointer;' + (i === sel ? 'background:#e5e5e5;font-weight:700' : '') + '">' + escapeHtml(pInfo(n).id + ' · ' + n) + '<div style="font-size:11px;font-weight:400">' + escapeHtml(curTxt(n)) + '</div></div>'; }).join('') +
         '</div><div data-pane="r" style="flex:1;overflow:auto"><div style="font-weight:700;margin-bottom:6px;font-size:14px">' + escapeHtml(users[sel]) + '</div>' +
-        list.map(function (m) { return '<label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:15px;border-bottom:1px solid #eee"><input type="checkbox" style="width:22px;height:22px;flex:none;padding:0;margin:0;-webkit-appearance:checkbox;appearance:auto" data-m="' + escapeHtml(m) + '"' + (cur[users[sel]].indexOf(m) >= 0 ? ' checked' : '') + '>' + escapeHtml(m) + '</label>'; }).join('') + '</div></div>' +
+        alist.map(function (m) { const a = cur[users[sel]], isW = !!pjMain && m === pjMain, wOn = !!pjMain && a.indexOf(pjMain) >= 0, dis = !isW && !!pjMain && wOn;
+          return '<label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:15px;border-bottom:1px solid #eee;' + (isW ? 'font-weight:700;' : 'padding-left:' + (pjMain ? 18 : 0) + 'px;') + (dis ? 'color:#999' : '') + '"><input type="checkbox" style="width:22px;height:22px;flex:none;padding:0;margin:0;-webkit-appearance:checkbox;appearance:auto" data-m="' + escapeHtml(m) + '"' + (a.indexOf(m) >= 0 || dis ? ' checked' : '') + (dis ? ' disabled' : '') + '>' + escapeHtml(isW ? m + ' — ' + whole : m) + '</label>'; }).join('') +
+        (pjMain && !pjSubs.length ? '<div style="font-size:12px;color:#666;margin-top:8px">' + escapeHtml(L2('Bu projede alt proje yok.', 'У проекта нет подпроектов.')) + '</div>' : '') + '</div></div>' +
         '<div style="text-align:right;margin-top:10px"><button type="button" class="pj-b" id="as-c">' + escapeHtml(L2('İptal', 'Отмена')) + '</button> <button type="button" class="pj-b solid" id="as-s">' + escapeHtml(L2('Tamam', 'Готово')) + '</button></div>';
       { const l2 = box.querySelector('[data-pane=l]'), r2 = box.querySelector('[data-pane=r]'); if (l2) l2.scrollTop = sl; if (r2) r2.scrollTop = sr; }
       box.querySelectorAll('div[data-i]').forEach(function (d) { d.addEventListener('click', function () { sel = Number(d.dataset.i); draw(); }); });
-      box.querySelectorAll('input[data-m]').forEach(function (c) { c.addEventListener('change', function () { const a = cur[users[sel]], i = a.indexOf(c.dataset.m); if (c.checked && i < 0) a.push(c.dataset.m); if (!c.checked && i >= 0) a.splice(i, 1); draw(); }); });
+      box.querySelectorAll('input[data-m]').forEach(function (c) { c.addEventListener('change', function () { const a = cur[users[sel]], i = a.indexOf(c.dataset.m); if (c.checked && i < 0) a.push(c.dataset.m); if (!c.checked && i >= 0) a.splice(i, 1);
+        if (c.checked && pjMain && c.dataset.m === pjMain) { for (let j = a.length - 1; j >= 0; j--) if (String(a[j]).split('.')[0] === pjMain && a[j] !== pjMain) a.splice(j, 1); }
+        draw(); }); });
       box.querySelector('#as-c').addEventListener('click', function () { o.remove(); });
       box.querySelector('#as-s').addEventListener('click', async function () {
         const r = Object.assign({}, TEST_ROSTER); Object.keys(cur).forEach(function (n) { if (r[n]) r[n] = Object.assign({}, r[n], { sahalar: cur[n].slice() }); }); setRoster(r);
@@ -2991,7 +3011,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     draw();
   });
   $('sm-mng').addEventListener('click', function () {
-    if (!smIsAdmin()) { smToast(L2('Şahmatları sadece yetkili kişi yönetebilir.', 'Управлять шахматками может только ответственный.')); return; }
+    if (!smIsAdmin()) { smToast(L2('Alt projeleri sadece yetkili kişi yönetebilir.', 'Управлять подпроектами может только ответственный.')); return; }
     pjOpen = !pjOpen; pjAsk = ''; smProjList();
   });
   // ── Spek: yönetici düzenleyici + kapı kartı ──
@@ -3211,14 +3231,14 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       const html = await mjBuild(pick);
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
       a.download = 'Gunluk_Rapor_Montajci_' + localToday() + '.html'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-      smToast(L2('Montajcı dosyası hazır: ', 'Файл готов: ') + pick.length + ' ' + (lang === 'ru' ? smRuPl(pick.length) : L2('şahmat', 'шахматок')));
+      smToast(L2('Montajcı dosyası hazır: ', 'Файл готов: ') + pick.length + ' ' + (lang === 'ru' ? smRuPl(pick.length) : L2('alt proje', 'подпроектов')));
     } catch (e) { smToast('Hata: ' + e.message); }
   });
   function pjLang() {
-    $('sm-add-title').textContent = L2('Proje şahmatı', 'Шахматка проекта') + (mpMain() ? ' ' + mpMain() : '');
-    $('pj-sub').textContent = L2('Alt proje ekle, şahmatı yönet ve montajcılara ata', 'Добавьте подпроект, управляйте шахматкой и назначайте её монтажникам');
+    $('sm-add-title').textContent = L2('Projenin alt projeleri', 'Подпроекты проекта') + (mpMain() ? ' ' + mpMain() : '');
+    $('pj-sub').textContent = L2('Alt proje ekle, alt projeleri yönet ve montajcı ata', 'Добавьте подпроект, управляйте подпроектами и назначайте монтажников');
     $('sm-add').textContent = L2('Alt proje ekle', 'Добавить подпроект');
-    $('sm-mng').textContent = L2('Şahmatı yönet', 'Управление шахматкой'); try { $('ob-btn').textContent = L2('Projeler', 'Проекты'); } catch (e) {} $('sm-assign').textContent = L2('Şahmat ata', 'Назначить шахматку'); try { renderServerBox(); } catch (e) {} try { $('saha-tanim').placeholder = L2('Rapor notu: bugün nerede çalışıldı veya ne engel oldu — örn. Blok B, 3. kat; boşluk yok', 'Комментарий к отчёту: где работали сегодня или что помешало — напр. Блок В, 3 этаж; нет проёмов'); } catch (e) {}
+    $('sm-mng').textContent = L2('Alt projeleri yönet', 'Управление подпроектами'); try { $('ob-btn').textContent = L2('Projeler', 'Проекты'); } catch (e) {} $('sm-assign').textContent = L2('Alt proje ata', 'Назначить подпроект'); try { renderServerBox(); } catch (e) {} try { $('saha-tanim').placeholder = L2('Rapor notu: bugün nerede çalışıldı veya ne engel oldu — örn. Blok B, 3. kat; boşluk yok', 'Комментарий к отчёту: где работали сегодня или что помешало — напр. Блок В, 3 этаж; нет проёмов'); } catch (e) {}
     $('rp-view-t').textContent = L2('Raporu gör', 'Посмотреть отчёт'); $('rp-close').textContent = L2('‹ Geri', '‹ Назад'); $('rp-xls').textContent = L2('Excel indir', 'Скачать Excel');
     $('mj-btn').textContent = L2('Montajcı dosyası oluştur', 'Создать файл для монтажников');
     $('sm-xls').textContent = L2('Excel indir', 'Скачать Excel');
@@ -3226,7 +3246,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   }
   pjLang();
   $('sm-add').addEventListener('click', function () {
-    if (!smIsAdmin()) { smToast(L2('Şahmat eklemeyi sadece yetkili kişi yapabilir.', 'Добавлять шахматку может только ответственный.')); return; }
+    if (!smIsAdmin()) { smToast(L2('Alt proje eklemeyi sadece yetkili kişi yapabilir.', 'Добавлять подпроект может только ответственный.')); return; }
     if (!$('saha-main').value) { smToast(L2('Önce yukarıdan projeyi seçin (örn. 477).', 'Сначала выберите проект выше (напр. 477).')); return; }
     $('sm-file').value = ''; $('sm-file').click();
   });
@@ -3686,7 +3706,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     }
     smPushBase(proj, true);
     renderSahaOptions(); sahaInput.value = proj; applySahaSelection();
-    smToast((edit ? L2('Şahmat güncellendi: {0}', 'Шахматка обновлена: {0}') : L2('Şahmat eklendi: {0}', 'Шахматка добавлена: {0}')).replace('{0}', proj));
+    smToast((edit ? L2('Alt proje güncellendi: {0}', 'Подпроект обновлён: {0}') : L2('Alt proje eklendi: {0}', 'Подпроект добавлен: {0}')).replace('{0}', proj));
     return true;
   }
   $('sm-file').addEventListener('change', async function () {
@@ -3703,7 +3723,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const proj = await smScopeAsk(selMain, mt && mt[1].split('.')[0] === selMain ? mt[1] : '');
     if (!proj) return;
     if (smProjKeyExact(proj)) {
-      const m = L2('"{0}" zaten kayıtlı. Güncellemek için Şahmatı yönet → Yeni liste yükle.', '«{0}» уже есть. Для обновления: Управление шахматкой → Загрузить новый список.').replace('{0}', proj);
+      const m = L2('"{0}" zaten kayıtlı. Güncellemek için Alt projeleri yönet → Yeni liste yükle.', '«{0}» уже есть. Для обновления: Управление подпроектами → Загрузить новый список.').replace('{0}', proj);
       $('sm-file-name').textContent = m; smToast(m); return;
     }
     try { await smAddFlow(await f.arrayBuffer(), f.name, proj, null, false); }
@@ -4248,7 +4268,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   function mpNeedSub() { try { const main = mpMain(), subs = (main && sahaSt.subs[main]) || []; return !!(subs.length && !$('saha-sub').value); } catch (e) { return false; } }
   function mpBtn() {
     const main = mpMain(), has = !!(main && mpMeta()[main]);
-    try { $('sm-add-title').textContent = L2('Proje şahmatı', 'Шахматка проекта') + (main ? ' ' + main : ''); if (typeof pjOpen !== 'undefined' && pjOpen) smProjList(); } catch (e) {}
+    try { $('sm-add-title').textContent = L2('Projenin alt projeleri', 'Подпроекты проекта') + (main ? ' ' + main : ''); if (typeof pjOpen !== 'undefined' && pjOpen) smProjList(); } catch (e) {}
     // где показывать кнопки карты: в поле шахматки, если оно открыто, иначе — в отдельном поле «Карта объекта»
     try {
       const smf = $('sahmat-field'), mf = $('mp-field'), inSm = smf.classList.contains('show');
@@ -4499,7 +4519,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     m.box.querySelector('#ob-add').onclick = async function () {
       const no = m.box.querySelector('#ob-no').value.trim();
       if (await save({ create: true, no: no, name: m.box.querySelector('#ob-nm').value.trim(), subs: m.box.querySelector('#ob-sb').value }, m.box.querySelector('#ob-nmsg'))) {
-        m.box.querySelector('#ob-nmsg').textContent = L2('Oluşturuldu. Montajcılara «Şahmat ata» ile verin.', 'Создан. Выдайте монтажникам кнопкой «Назначить шахматку».');
+        m.box.querySelector('#ob-nmsg').textContent = L2('Oluşturuldu. Montajcılara «Alt proje ata» ile verin.', 'Создан. Выдайте монтажникам кнопкой «Назначить подпроект».');
       }
     };
     m.box.querySelector('#ob-close').onclick = async function () { m.o.remove(); if (changed) { try { await loadSahalar(); } catch (e) {} } };
