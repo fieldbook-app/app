@@ -810,6 +810,12 @@ html body #report-form textarea#saha-tanim{min-height:64px;resize:vertical}
   html body .sm-table,html body .sm-table td,html body .sm-table th,html body .sm-table td *,html body .sm-table th *{font-family:var(--font)!important}
 
 /* ── мастер «Что взять из файла?»: компактно, таблица на всю высоту (2026-11-16) ── */
+/* мастер во весь экран, крестик (2026-12-08) */
+#mp-modal.sm-modal{padding:0!important}
+#mp-modal.sm-modal .box.mp-box{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;border-radius:0!important;position:relative!important;box-sizing:border-box}
+#mp-modal.sm-modal .box .mp-grid{flex:1 1 0!important;max-height:none!important;min-height:0!important}
+@media (max-width:760px){#mp-modal .mp-ask{flex-direction:column;height:auto}#mp-modal .mp-askc{padding:10px 4px}#mp-modal .mp-askc+.mp-askc{border-left:0;border-top:2px solid #2D2D40}#mp-modal .mp-ex{font-size:11px}#mp-modal .mp-ex th,#mp-modal .mp-ex td{padding:4px 5px}}
+#mp-modal #mp-x{position:absolute!important;top:8px;right:12px;width:40px!important;height:40px!important;min-width:0!important;padding:0!important;font-size:22px!important;line-height:38px!important;border-radius:8px!important;z-index:2}
 #mp-modal .mp-ask{display:flex;gap:0;height:100%;align-items:stretch}
 #mp-modal .mp-askc{flex:1 1 0;padding:8px 24px;display:flex;flex-direction:column;align-items:center;gap:8px}
 #mp-modal .mp-askc+.mp-askc{border-left:2px solid #2D2D40}
@@ -995,6 +1001,7 @@ html body #report-form textarea#saha-tanim{min-height:64px;resize:vertical}
 </div>
 
 <div class="sm-modal" id="mp-modal"><div class="box mp-box">
+  <button type="button" id="mp-x" aria-label="✕">✕</button>
   <div class="t" id="mp-title"></div>
   <div style="font-size:12px;opacity:.8" id="mp-hint"></div>
   <div class="mp-bar"><span id="mp-projlbl" style="align-self:center;font-size:13px"></span><input id="mp-proj" type="text" autocomplete="off" style="width:130px!important;height:auto!important;padding:4px 8px!important;font-size:14px!important;border:1px solid #888!important;background:#fff!important;color:#111!important;border-radius:6px!important"></div>
@@ -2758,6 +2765,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const b = e.target.closest('.mp-stb.go'); if (!b || !mp || !mp.path) return;
     mp.step = Number(b.dataset.i); $('mp-err').textContent = ''; mpRender();
   });
+  $('mp-x').addEventListener('click', function () { $('mp-cancel').click(); });
   $('mp-cancel').addEventListener('click', function () { $('mp-modal').classList.remove('open'); if (mp && mp.res) mp.res(null); });
   function mpButtons() {
     const ask = !mp.path;
