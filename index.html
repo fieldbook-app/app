@@ -809,6 +809,10 @@ html body #report-form textarea#saha-tanim{min-height:64px;resize:vertical}
   div[style*="border-radius:12px"][style*="box-shadow:0 8px 30px"]{border-radius:14px!important;box-shadow:var(--sh3)!important;color:var(--ink2)!important}
   html body .sm-table,html body .sm-table td,html body .sm-table th,html body .sm-table td *,html body .sm-table th *{font-family:var(--font)!important}
 
+.sm-table thead th .sm-cw{position:absolute;top:0;right:0;width:8px;height:100%;cursor:col-resize;z-index:5;touch-action:none}
+@media (pointer:coarse){.sm-table thead th .sm-cw{width:18px}}
+.sm-table thead th .sm-cw:hover,.sm-table thead th .sm-cw.on{background:rgba(120,160,255,.55)}
+#mp-modal .mp-warn.mp-warn-big,.mp-warn.mp-warn-big{font-size:15px!important;font-weight:700;padding:10px 14px!important;background:#ffe45c!important;border:2px solid #d9a400!important;color:#3a2a00!important;border-radius:8px!important;margin:6px 0!important}
 /* ── мастер «Что взять из файла?»: компактно, таблица на всю высоту (2026-11-16) ── */
 /* мастер во весь экран, крестик (2026-12-08) */
 #mp-modal.sm-modal{padding:0!important}
@@ -1979,7 +1983,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       const its = sh.items.filter(function (it) { return it.door || hide.indexOf(it.name) < 0; });
       const showRoom = !!sh.roomCol && !v.hideRoom;
       const head = [L2('Blok', 'Блок')].concat(v.hideKat ? [] : [L2('Kat', 'Этаж')]).concat(showRoom ? [L2('Oda No', '№ или Название комнаты')] : []).concat(its.map(function (it) { return it.door ? L2('Kapı No', 'Марка или № Двери') : it.name; }));
-      if (OPD) head.push(SM_OPW, SM_OPH);
+      if (OPD) head.push(L2('Boşluk genişliği (ölçüm), mm', 'Ширина проёма (замер), мм'), L2('Boşluk yüksekliği (ölçüm), mm', 'Высота проёма (замер), мм'));
       ws.addRow(head).font = { bold: true, name: 'Times New Roman' };
       sh.rows.slice().sort(function (a, b) { return (smKatKey(b.kat) - smKatKey(a.kat)) || (a.r - b.r); }).forEach(function (row) {
         const vals = [row.blok].concat(v.hideKat ? [] : [row.kat == null ? '' : row.kat]).concat(showRoom ? [row.room || ''] : []);
@@ -2004,7 +2008,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     let h = '<table class="sm-table' + (nCols <= 3 ? ' narrow' : '') + '"><thead><tr><th class="kat">' + escapeHtml(t('sm_kat')) + '</th>' + (showRoom ? '<th class="room">' + escapeHtml(L2('Oda', 'Комната')) + '</th>' : '') +
       smVisItems(sh).map(function (it) { const n = smCountCol(si, cur.blok, it.col);
         return '<th>' + smHeadHtml(it) + '<small data-col="' + it.col + '">' + (n ? n + ' ' + escapeHtml(t('sm_selected')) : '') + '</small></th>'; }).join('') +
-      (OPD ? '<th class="op">' + escapeHtml(L2('Boşluk G, mm', 'Шир. проёма, мм')) + '</th><th class="op">' + escapeHtml(L2('Boşluk Y, mm', 'Выс. проёма, мм')) + '</th>' : '') +
+      (OPD ? '<th class="op">' + escapeHtml(L2('Boşluk genişliği (ölçüm), mm', 'Ширина проёма (замер), мм')) + '</th><th class="op">' + escapeHtml(L2('Boşluk yüksekliği (ölçüm), mm', 'Высота проёма (замер), мм')) + '</th>' : '') +
       '</tr></thead><tbody>';
     let prevKat = null;
     cur.rows.forEach(function (row) {
@@ -2024,8 +2028,35 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     }
     $('sm-scroll').classList.toggle('hide-kat', !smKatVisible());
     $('sm-scroll').innerHTML = h + '</tbody></table>';
+    try { smColW(sh); } catch (e) {}
     if (smMode === 'teslim' && !$('sm-scroll').querySelector('td.c.avail, td.c.ton, td.c.tdone')) smToast(t('sm_teslim_none'));
     smRenderLegend();
+  }
+
+  // ширина столбцов шахматки мышью/пальцем, как в Excel; запоминается на этом устройстве (проект + лист)
+  function smColWKey(sh) { return 'sm_colw|' + (smProj || '') + '|' + sh.name; }
+  function smColW(sh) {
+    const tb = $('sm-scroll').querySelector('table.sm-table'); if (!tb) return;
+    const ths = Array.from(tb.querySelectorAll('thead th'));
+    const keyOf = function (th, i) { const sm = th.querySelector('small[data-col]'); return th.classList.contains('kat') ? 'kat' : th.classList.contains('room') ? 'room' : sm ? 'c' + sm.dataset.col : 'x' + i; };
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem(smColWKey(sh)) || '{}') || {}; } catch (e) {}
+    const fix = function () { let sum = 0; ths.forEach(function (th, i) { const w = saved[keyOf(th, i)] || th.getBoundingClientRect().width; th.style.width = th.style.minWidth = th.style.maxWidth = w + 'px'; saved[keyOf(th, i)] = Math.round(w); sum += w; }); tb.style.tableLayout = 'fixed'; tb.style.width = sum + 'px'; };
+    if (Object.keys(saved).length) fix();
+    ths.forEach(function (th, i) {
+      th.style.position = th.style.position || 'sticky';
+      const g = document.createElement('div'); g.className = 'sm-cw'; g.title = L2('Sürükle: sütun genişliği. Çift tık: sıfırla', 'Потяните — ширина столбца. Двойной щелчок — сбросить все');
+      g.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation(); fix();
+        const x0 = e.clientX, w0 = th.getBoundingClientRect().width, t0 = tb.getBoundingClientRect().width, k = keyOf(th, i);
+        g.setPointerCapture(e.pointerId); g.classList.add('on');
+        const mv = function (ev) { const w = Math.max(36, Math.round(w0 + ev.clientX - x0)); th.style.width = th.style.minWidth = th.style.maxWidth = w + 'px'; tb.style.width = (t0 - w0 + w) + 'px'; saved[k] = w; };
+        const up = function () { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); g.classList.remove('on'); try { localStorage.setItem(smColWKey(sh), JSON.stringify(saved)); } catch (e2) {} };
+        g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+      });
+      g.addEventListener('click', function (e) { e.stopPropagation(); });
+      g.addEventListener('dblclick', function (e) { e.stopPropagation(); try { localStorage.removeItem(smColWKey(sh)); } catch (e2) {} smRenderGrid(); });
+      th.appendChild(g);
+    });
   }
   function smRepaint(td) {
     const key = td.dataset.key, x = smFind(key), st = smState(key);
@@ -2379,6 +2410,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   Object.assign(L2T, {"Şahmat silindi: {0}": ["Shaxmatka o‘chirildi: {0}", "Шахматка өчүрүлдү: {0}", "Шахматка нест карда шуд: {0}"], "Şahmat": ["Shaxmatka", "Шахматка", "Шахматка"], "şahmat": ["shaxmatka", "шахматка", "шахматка"], " şahmat": [" shaxmatka", " шахматка", " шахматка"], "Şahmat ata": ["Shaxmatkani berish", "Шахматканы берүү", "Шахматкаро додан"], "Şahmatları sadece yetkili kişi yönetebilir.": ["Shaxmatkalarni faqat vakolatli shaxs boshqara oladi.", "Шахматкаларды ыйгарым укуктуу адам гана башкара алат.", "Шахматкаҳоро танҳо шахси салоҳиятдор идора карда метавонад."], "Proje şahmatı": ["Loyiha shaxmatkasi", "Долбоордун шахматкасы", "Шахматкаи лоиҳа"], "Alt proje ekle, şahmatı yönet ve montajcılara ata": ["Kichik loyiha qo‘shing, shaxmatkani boshqaring va montajchilarga bering", "Суб-долбоор кошуңуз, шахматканы башкарыңыз жана монтажчыларга бериңиз", "Зерлоиҳа илова кунед, шахматкаро идора кунед ва ба монтажчиён диҳед"], "Şahmatı yönet": ["Shaxmatkani boshqarish", "Шахматканы башкаруу", "Идоракунии шахматка"], "Şahmat eklemeyi sadece yetkili kişi yapabilir.": ["Shaxmatka qo‘shishni faqat vakolatli shaxs bajara oladi.", "Шахматка кошууну ыйгарым укуктуу адам гана аткара алат.", "Илова кардани шахматкаро танҳо шахси салоҳиятдор иҷро карда метавонад."], "Şahmat güncellendi: {0}": ["Shaxmatka yangilandi: {0}", "Шахматка жаңыртылды: {0}", "Шахматка нав шуд: {0}"], "Şahmat eklendi: {0}": ["Shaxmatka qo‘shildi: {0}", "Шахматка кошулду: {0}", "Шахматка илова карда шуд: {0}"], "Bu şahmat eski: orijinal Excel dosyasını bir kez tekrar seç.": ["Bu shaxmatka eski: asl Excel faylini yana bir marta tanlang.", "Бул шахматка эски: баштапкы Excel файлын дагы бир жолу тандаңыз.", "Ин шахматка кӯҳна аст: файли аслии Excelро боз як бор интихоб кунед."], "Projeler": ["Loyihalar", "Долбоорлор", "Лоиҳаҳо"], "‹ Projeler": ["‹ Loyihalar", "‹ Долбоорлор", "‹ Лоиҳаҳо"], "Yeni proje": ["Yangi loyiha", "Жаңы долбоор", "Лоиҳаи нав"], "Projeler ve ekip": ["Loyihalar va jamoa", "Долбоорлор жана команда", "Лоиҳаҳо ва даста"], "Proje haritası": ["Loyiha xaritasi", "Долбоордун картасы", "Харитаи лоиҳа"], "Henüz şahmat yok.": ["Hozircha shaxmatka yo‘q.", "Азырынча шахматка жок.", "Ҳоло шахматка нест."], "Bu projede henüz şahmat yok: ": ["Bu loyihada hozircha shaxmatka yo‘q: ", "Бул долбоордо азырынча шахматка жок: ", "Дар ин лоиҳа ҳоло шахматка нест: "]});
   Object.assign(L2T, {"Projenin alt projeleri": ["Loyihaning kichik loyihalari", "Долбоордун суб-долбоорлору", "Зерлоиҳаҳои лоиҳа"], "Alt proje ekle, alt projeleri yönet ve montajcı ata": ["Kichik loyiha qo‘shing, kichik loyihalarni boshqaring va montajchilarni tayinlang", "Суб-долбоор кошуңуз, суб-долбоорлорду башкарыңыз жана монтажчыларды дайындаңыз", "Зерлоиҳа илова кунед, зерлоиҳаҳоро идора кунед ва монтажчиёнро таъин кунед"], "Alt projeleri yönet": ["Kichik loyihalarni boshqarish", "Суб-долбоорлорду башкаруу", "Идоракунии зерлоиҳаҳо"], "Alt proje ata": ["Kichik loyihani tayinlash", "Суб-долбоорду дайындоо", "Таъини зерлоиҳа"], "Alt proje silindi: {0}": ["Kichik loyiha o‘chirildi: {0}", "Суб-долбоор өчүрүлдү: {0}", "Зерлоиҳа нест карда шуд: {0}"], "Alt proje güncellendi: {0}": ["Kichik loyiha yangilandi: {0}", "Суб-долбоор жаңыртылды: {0}", "Зерлоиҳа нав шуд: {0}"], "Alt proje eklendi: {0}": ["Kichik loyiha qo‘shildi: {0}", "Суб-долбоор кошулду: {0}", "Зерлоиҳа илова карда шуд: {0}"], "Alt projeleri sadece yetkili kişi yönetebilir.": ["Kichik loyihalarni faqat vakolatli shaxs boshqara oladi.", "Суб-долбоорлорду ыйгарым укуктуу адам гана башкара алат.", "Зерлоиҳаҳоро танҳо шахси салоҳиятдор идора карда метавонад."], "Alt proje eklemeyi sadece yetkili kişi yapabilir.": ["Kichik loyiha qo‘shishni faqat vakolatli shaxs bajara oladi.", "Суб-долбоор кошууну ыйгарым укуктуу адам гана аткара алат.", "Илова кардани зерлоиҳаро танҳо шахси салоҳиятдор иҷро карда метавонад."], "tüm proje": ["butun loyiha", "бүт долбоор", "тамоми лоиҳа"], "Bu projede alt proje yok.": ["Loyihada kichik loyiha yo‘q.", "Долбоордо суб-долбоор жок.", "Лоиҳа зерлоиҳа надорад."], "Bu projede henüz alt proje yok: ": ["Loyihada hozircha kichik loyiha yo‘q: ", "Долбоордо азырынча суб-долбоор жок: ", "Дар лоиҳа ҳоло зерлоиҳа нест: "], "Henüz alt proje yok.": ["Hozircha kichik loyiha yo‘q.", "Азырынча суб-долбоор жок.", "Ҳоло зерлоиҳа нест."], "alt proje": ["kichik loyiha", "суб-долбоор", "зерлоиҳа"], "genel": ["umumiy", "жалпы", "умумӣ"], "Oluşturuldu. Montajcılara «Alt proje ata» ile verin.": ["Yaratildi. Montajchilarga «Kichik loyihani tayinlash» orqali bering.", "Түзүлдү. Монтажчыларга «Суб-долбоорду дайындоо» аркылуу бериңиз.", "Сохта шуд. Ба монтажчиён тавассути «Таъини зерлоиҳа» диҳед."]});
   Object.assign(L2T, {"Açılış": ["Ochilishi", "Ачылышы", "Кушодашавӣ"], "sol": ["chap", "сол", "чап"], "sağ": ["o‘ng", "оң", "рост"], "çift": ["ikki tabaqali", "эки канаттуу", "дутабақа"]});
+  Object.assign(L2T, {"Boşluk genişliği (ölçüm), mm": ["Teshik eni (o‘lchov), mm", "Оюктун туурасы (өлчөө), мм", "Паҳнои рахна (ченак), мм"], "Boşluk yüksekliği (ölçüm), mm": ["Teshik balandligi (o‘lchov), mm", "Оюктун бийиктиги (өлчөө), мм", "Баландии рахна (ченак), мм"], "Bu sütunlar şahmata GİRMEYECEK — tüm kapılarda 0 ya da boş, işaretlenecek bir şey yok: ": ["Bu ustunlar shaxmatkaga TUSHMAYDI — barcha eshiklarda 0 yoki bo‘sh, belgilash uchun hech narsa yo‘q: ", "Бул мамычалар шахматкага КИРБЕЙТ — бардык эшиктерде 0 же бош, белгилей турган эч нерсе жок: ", "Ин сутунҳо ба шахматка ДОХИЛ НАМЕШАВАНД — дар ҳамаи дарҳо 0 ё холӣ, чизе барои қайд нест: "], "Sürükle: sütun genişliği. Çift tık: sıfırla": ["Torting — ustun eni. Ikki marta bosing — tiklash", "Сүйрөңүз — мамычанын туурасы. Эки жолу басуу — баштапкы абал", "Кашед — паҳнои сутун. Ду бор пахш — барқарор"]});
   Object.assign(L2T, {"Veri türü": ["Ma’lumot turi", "Маалымат түрү", "Навъи маълумот"], "Kapı listesi": ["Eshiklar ro‘yxati", "Эшиктердин тизмеси", "Рӯйхати дарҳо"], "Katlara göre tipler": ["Qavatlar bo‘yicha turlar", "Кабаттар боюнча түрлөр", "Навъҳо аз рӯи ошёнаҳо"], "Her satır bir kapı, kapının kendi numarası var.": ["Har bir qator — o‘z raqamiga ega bitta eshik.", "Ар бир сап — өз номери бар бир эшик.", "Ҳар сатр — як дар бо рақами худ."], "Satırlarda katlar, sütunlarda kapı tipleri; kapıların numarası yok.": ["Qatorlarda qavatlar, ustunlarda eshik turlari; eshiklarning raqami yo‘q.", "Саптарда кабаттар, мамычаларда эшик түрлөрү; эшиктердин номери жок.", "Дар сатрҳо ошёнаҳо, дар сутунҳо навъҳои дар; дарҳо рақам надоранд."], "Şahmatta dosyadaki kadar satır olur; her kapı ayrı işaretlenir, haritaya numarayla bağlanır.": ["Shaxmatkada fayldagi eshiklar soniga teng qator bo‘ladi; har bir eshik alohida belgilanadi va xaritaga raqam bilan bog‘lanadi.", "Шахматкада файлдагы эшиктердей сап болот; ар бир эшик өзүнчө белгиленет жана картага номер менен байланат.", "Дар шахматка ба шумораи дарҳои файл сатр мешавад; ҳар дар алоҳида қайд мешавад ва бо рақам ба харита пайваст мешавад."], "Uygulama kapıları kendisi oluşturur: her katta seçilen her tipten bir kapı, adı tip adı olur.": ["Ilova eshiklarni o‘zi yaratadi: har qavatda belgilangan har bir turdan bitta eshik, nomi — tur nomi.", "Колдонмо эшиктерди өзү түзөт: ар бир кабатта белгиленген ар бир түрдөн бир эшик, аталышы — түрдүн аты.", "Барнома дарҳоро худаш месозад: дар ҳар ошёна аз ҳар навъи қайдшуда як дар, ном — номи навъ."], "Ölçü": ["O‘lcham", "Өлчөм", "Андоза"], "Kilit": ["Qulf", "Кулпу", "Қулф"]});
   Object.assign(L2T, {"Şahmat yok — gerekirse \"Plandan şahmat oluştur\" düğmesine basın.": ["Shaxmatka yo‘q — kerak bo‘lsa «Создать шахматку из плана» tugmasini bosing.", "Шахматка жок — керек болсо «Создать шахматку из плана» баскычын басыңыз.", "Шахматка нест — дар ҳолати зарурӣ тугмаи «Создать шахматку из плана»-ро зер кунед."], "Önce alt proje seçin": ["Avval kichik loyihani tanlang", "Адегенде суб-долбоорду тандаңыз", "Аввал зерлоиҳаро интихоб кунед"]});
   Object.assign(L2T, {"Revleri temizle": ["Revizyonlarni tozalash", "Ревизияларды тазалоо", "Тоза кардани ревизияҳо"], "Rev notları temizlendi: ": ["Revizyon qaydlari tozalandi: ", "Ревизия белгилери тазаланды: ", "Қайдҳои ревизия тоза шуданд: "], "Vazgeçildi, hiçbir şey değişmedi.": ["Bekor qilindi, hech narsa o‘zgarmadi.", "Жокко чыгарылды, эч нерсе өзгөргөн жок.", "Бекор шуд, ҳеҷ чиз тағйир наёфт."], "Liste karşılaştırması": ["Ro‘yxatni solishtirish", "Тизмени салыштыруу", "Муқоисаи феҳрист"], "Aynı kalan": ["O‘zgarmagan", "Өзгөрүлбөгөн", "Бетағйир"], "Yeni kapı": ["Yangi eshik", "Жаңы эшик", "Дари нав"], "Değişen": ["O‘zgargan", "Өзгөргөн", "Тағйирёфта"], "Kaydet": ["Saqlash", "Сактоо", "Захира кардан"]});
@@ -2643,11 +2675,10 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
           const heads = mpAccHeads(st);
           const lr = mpListLabelRows(st), zero = [];
           const chosen = mpKeys(st.list.acc).map(function (c) {
-            const cn = lr.filter(function (r) { return mpAccVal(st.ws, r, c) > 0; }).length; if (!cn) zero.push(mpLetter(c));
+            const cn = lr.filter(function (r) { return mpAccVal(st.ws, r, c) > 0; }).length; if (!cn) zero.push(mpLetter(c) + ' (' + mpTxt(st.ws, st.list.hr, c) + ')');
             return mpLetter(c) + ' · ' + mpTxt(st.ws, st.list.hr, c) + ' (' + cn + ')';
           });
-          html += '<div><b>' + L2('Seçilen aksesuar', 'Выбрано') + ' (' + chosen.length + '):</b> ' + (chosen.length ? escapeHtml(chosen.join(', ')) : '—') + '</div>' +
-            (zero.length ? '<div class="mp-warn">⚠ ' + L2('Şu sütunlarda hiç 1/2 değeri yok, şahmatta görünmez: ', 'В этих столбцах нет значений 1/2, в шахматке не появятся: ') + zero.join(', ') + '</div>' : '');
+          html += (zero.length ? '<div class="mp-warn mp-warn-big">⚠ ' + escapeHtml(L2('Bu sütunlar şahmata GİRMEYECEK — tüm kapılarda 0 ya da boş, işaretlenecek bir şey yok: ', 'Эти столбцы НЕ попадут в шахматку — у всех дверей 0 или пусто, отмечать нечего: ')) + escapeHtml(zero.join(', ')) + '</div>' : '') + '<div><b>' + L2('Seçilen aksesuar', 'Выбрано') + ' (' + chosen.length + '):</b> ' + (chosen.length ? escapeHtml(chosen.join(', ')) : '—') + '</div>';
           html += '<div class="mp-acclist">' + (heads.length ? heads.map(function (x) {
             const bad = SM_EXCLUDE.test(x.h);
             return '<label class="mp-ac' + (bad ? ' dis' : '') + (st.list.acc[x.c] ? ' on' : '') + '"><input type="checkbox" data-sh="' + escapeHtml(st.ws.name) + '" data-c="' + x.c + '"' + (st.list.acc[x.c] ? ' checked' : '') + (bad ? ' disabled' : '') + '> ' + mpLetter(x.c) + ' · ' + escapeHtml(x.h.slice(0, 30)) + '</label>';
