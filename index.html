@@ -4451,17 +4451,19 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   function mpNormBld(s) { return String(s || '').trim().toUpperCase().replace(/\d+$/, '').replace(/[ЁE]/g, 'Е'); }
   function mpRooms(s) { return String(s || '').toUpperCase().replace(/A/g, 'А').replace(/,(?=\d)/g, '.').split(/[\s,;\n]+|\bВ\b/).map(function (x) { return x.replace(/^П\.?/, 'П.').replace(/[^0-9А-ЯП.]/g, ''); }).filter(Boolean); }
   function mpFloorNum(v) { if (v == null || v === '') return null; const n = Number(String(v).replace(',', '.').replace('−', '-')); return isFinite(n) ? Math.round(n) : null; }
+  // номер ICON / BASE: «BASE31», «base 31» и 31 — одно и то же (2026-12-08)
+  function mpNB(x) { let v = String(x == null ? '' : x).toUpperCase().replace(/\s+/g, ''); if (/^\d+$/.test(v)) v = 'BASE' + v; return v; }
   function mpLink(map, shs) {
     shs = shs || smSheets;
     const L = { door: {}, rows: 0, sheets: shs }; if (!shs.length) return L;
     const ids = {}; map.floors.forEach(function (f) { f.doors.forEach(function (d) { ids[d.id] = 1; }); });
     const doors = {}; map.floors.forEach(function (f) { f.doors.forEach(function (d) { if (!d.mark) return; const k = mpNormBld(f.bld) + '|' + mpNormMark(d.mark); (doors[k] = doors[k] || []).push({ d: d, f: f, num: f.num, rooms: (d.rooms || []).map(function (x) { return mpRooms(x)[0] || x; }) }); }); });
     const used = {}, byN = {};
-    map.floors.forEach(function (f) { f.doors.forEach(function (d) { if (d.n) byN[d.n] = d; }); });
+    map.floors.forEach(function (f) { f.doors.forEach(function (d) { if (d.n) byN[mpNB(d.n)] = d; }); });
     shs.forEach(function (sh, si) {
       const all = sh.allRows || sh.rows, mine = {}; sh.rows.forEach(function (r) { mine[r.r] = 1; });
       const groups = {};
-      all.forEach(function (row) { if (row.src && row.src.indexOf('План!') === 0) { const pid = row.src.slice(5); if (ids[pid] && !used[pid]) { used[pid] = 1; L.door[pid] = { si: si, row: row, mine: !!mine[row.r] }; L.rows++; } return; } const dn = row.icon && byN[row.icon]; if (dn && !used[dn.id]) { used[dn.id] = 1; L.door[dn.id] = { si: si, row: row, mine: !!mine[row.r] }; L.rows++; return; } const k = mpNormBld(row.blok) + '|' + mpNormMark(row.mirka); (groups[k] = groups[k] || []).push(row); L.rows++; });
+      all.forEach(function (row) { if (row.src && row.src.indexOf('План!') === 0) { const pid = row.src.slice(5); if (ids[pid] && !used[pid]) { used[pid] = 1; L.door[pid] = { si: si, row: row, mine: !!mine[row.r] }; L.rows++; } return; } const dn = (row.icon && byN[mpNB(row.icon)]) || (/^BASE/i.test(String(row.mirka || '').trim()) && byN[mpNB(row.mirka)]); if (dn && !used[dn.id]) { used[dn.id] = 1; L.door[dn.id] = { si: si, row: row, mine: !!mine[row.r] }; L.rows++; return; } const k = mpNormBld(row.blok) + '|' + mpNormMark(row.mirka); (groups[k] = groups[k] || []).push(row); L.rows++; });
       Object.keys(groups).forEach(function (k) {
         const cand = (doors[k] || []).filter(function (x) { return !used[x.d.id]; }); if (!cand.length) return;
         const rows = groups[k], pairs = [];
