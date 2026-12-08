@@ -3028,10 +3028,15 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     if (smIsAdmin() && serverUrl() && pin) api({ a: 'sm_del', token: pin, k: k }).catch(function () {});
     ['sm_evs_', 'sm_meta_'].forEach(function (p) { try { localStorage.removeItem(p + k); } catch (e) {} }); try { SMDB.del('base_' + k); } catch (e) {}
     try { localStorage.removeItem('sm_wb_' + k); localStorage.removeItem('sm_src_' + k); localStorage.removeItem('sm_sel_' + k); const ix = smIdx(); delete ix[k]; localStorage.setItem('sm_projects', JSON.stringify(ix)); } catch (e) {}
-    const nk = norm(k); if (sahalar[nk] && !Object.keys(sahalar[nk].items || {}).length) delete sahalar[nk];
+    // удаляется только шахматка: проект остаётся выбранным; из списка убираем лишь пустой подпроект (405.01), созданный ради шахматки
+    const nk = norm(k), kMain = String(k).split('.')[0], main = mpMain() || kMain, isSub = String(k).indexOf('.') >= 0;
+    if (isSub && sahalar[nk] && !Object.keys(sahalar[nk].items || {}).length) delete sahalar[nk];
     if (smProj === k) { smWb = null; smProj = ''; smSheets = []; smSel = {}; smUndo = {}; smTes = {}; smTesUndo = {}; smSok = {}; smSokUndo = {}; smHaz = {}; smHazUndo = {}; smCur = ''; $('sm-file-name').textContent = ''; $('sm-open-btn').disabled = true; smRenderSum(); }
-    if (norm(sahaInput.value) === nk) { sahaInput.value = ''; }
+    const wasCur = norm(sahaInput.value) === nk;
     renderSahaOptions();
+    if (wasCur && isSub && !sahalar[nk]) { sahaInput.value = main; if (sahaInput.value !== main) sahaInput.value = ''; }
+    if (main && $('saha-main').querySelector('option[value="' + main + '"]')) { $('saha-main').value = main; fillSahaSub(main); }
+    applySahaSelection();
     smToast(L2('Alt proje silindi: {0}', 'Подпроект удалён: {0}').replace('{0}', k));
   }
   let pjTab = 'list', pjViewProj = '';
