@@ -809,6 +809,9 @@ html body #report-form textarea#saha-tanim{min-height:64px;resize:vertical}
   div[style*="border-radius:12px"][style*="box-shadow:0 8px 30px"]{border-radius:14px!important;box-shadow:var(--sh3)!important;color:var(--ink2)!important}
   html body .sm-table,html body .sm-table td,html body .sm-table th,html body .sm-table td *,html body .sm-table th *{font-family:var(--font)!important}
 
+/* заголовки шахматки: перенос по словам и центр по ширине/высоте (2026-12-08) */
+#sm-scroll .sm-table thead th{vertical-align:middle!important;text-align:center!important}
+#sm-scroll .sm-table thead th.op{white-space:normal!important;overflow-wrap:anywhere}
 .sm-table thead th .sm-cw{position:absolute;top:0;right:0;width:8px;height:100%;cursor:col-resize;z-index:5;touch-action:none}
 @media (pointer:coarse){.sm-table thead th .sm-cw{width:18px}}
 .sm-table thead th .sm-cw:hover,.sm-table thead th .sm-cw.on{background:rgba(120,160,255,.55)}
