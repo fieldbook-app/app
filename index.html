@@ -1436,7 +1436,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       // pin = пропуск от сервера (сам PIN на устройстве не хранится)
       reporter = j.user.tr; pin = j.token; lsSet('montaj_reporter', reporter); lsSet('montaj_pin', j.token); lsSet('montaj_login', v);
       if (!personel.some(function (x) { return x.tr === reporter; })) { personel = personel.concat([{ tr: j.user.tr, ru: j.user.ru || j.user.tr }]); renderPersonel(); }
-      if (j.user) { const r = Object.assign({}, TEST_ROSTER); r[j.user.tr] = { id: j.user.id, rol: j.user.rol, sahalar: j.user.sahalar }; setRoster(r); }
+      if (j.user) { const r = Object.assign({}, TEST_ROSTER); r[j.user.tr] = { id: j.user.id, rol: j.user.rol, sahalar: j.user.sahalar, nophoto: j.user.nophoto || '' }; setRoster(r); }
       loadSahalar();
       $('who-pin').value = ''; st.className = 'status';
       updateWho(); window.scrollTo(0, 0);
@@ -3281,7 +3281,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     return '<div style="font-weight:700;margin:6px 0">' + escapeHtml(L2('GÜNLÜK RAPORLAR', 'ЕЖЕДНЕВНЫЕ ОТЧЁТЫ')) + ' — ' + escapeHtml(rpMain()) + '</div><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;width:100%"><tr>' + th.map(function (x) { return '<th style="' + td + 'background:#eee">' + x + '</th>'; }).join('') + '</tr>' +
       L.slice().reverse().map(function (d) { return '<tr>' + [d.tarih, d.raporu_giren, d.saha_tanim || '', d.is, d.kisi_sayisi || '', d.aciklama || ''].map(function (x) { return '<td style="' + td + '">' + escapeHtml(String(x == null ? '' : x)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
   }
-  let rpWb = null, rpName = '';
+  let rpWb = null, rpName = '', rpKey = '';
   function rpMain() { const m = $('saha-main') ? $('saha-main').value : ''; return (m || sahaInput.value || '').trim(); }
   function rpProjects() {
     const m = rpMain(), ix = smIdx(); if (!m) return [];
@@ -3297,7 +3297,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
         smWb = wb; smSheets = smParse(wb); smProj = k; smFileName = (smIdx()[k] || {}).file || (k + '.xlsx');
         smBuildRapor();
         ['Rapor', 'Sök-Tak', 'Hazır Değil'].forEach(function (n) { const ws = wb.getWorksheet(n); if (ws) h += (n === 'Rapor' ? '' : '<div style="font-weight:700;margin:6px 0">' + n.toUpperCase() + '</div>') + rpSheetHtml(ws); });
-        rpWb = wb; rpName = smFileName;
+        rpWb = wb; rpName = smFileName; rpKey = k;
       } finally { smWb = sv.w; smSheets = sv.s; smProj = sv.p; smFileName = sv.f; }
       box.innerHTML = h || '<div style="padding:10px 0">' + escapeHtml(L2('Rapor yok.', 'Отчёта нет.')) + '</div>';
     } catch (e) { box.innerHTML = '<div style="padding:10px 0">' + escapeHtml('Hata: ' + e.message) + '</div>'; }
@@ -3325,7 +3325,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   $('rp-close').addEventListener('click', function () { $('rp-modal').style.display = 'none'; });
   $('rp-xls').addEventListener('click', async function () {
     if (!rpWb) return;
-    const buf = await rpWb.xlsx.writeBuffer(), blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), a = document.createElement('a');
+    const buf = await mfXlsBuf(rpWb, rpKey), blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = rpName.replace(/\s*\.xlsx$/i, '') + ' - guncel ' + localToday() + '.xlsx';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   });
@@ -4401,6 +4401,215 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     return (n1 ? '. ' + t('sm_marked') + n1 : '') + (n2 ? '. ' + t('sm_unmarked') + n2 : '') +
       (n3 ? '. ' + t('sm_tmarked') + n3 : '') + (n4 ? '. ' + t('sm_tunmarked') + n4 : '') + (sm.sadd.length ? '. ' + t('sm_smarked') + sm.sadd.length : '') + (sm.sdel.length ? '. ' + t('sm_sunmarked') + sm.sdel.length : '') + (sm.hadd.length ? '. ' + t('sm_hmarked') + sm.hadd.length : '') + (sm.hdel.length ? '. ' + t('sm_hunmarked') + sm.hdel.length : '');
   }
+  // ── Фото двери при монтаже (2026-12-10): после шильдика — фото двери с двух сторон ──
+  // Без фото: руководитель или монтажник с «Без фото до» (лист «Сотрудники»). Фото уходят после отчёта (очередь в IndexedDB).
+  const MF_H1 = 'Фото монтажа 1', MF_H2 = 'Фото монтажа 2';
+  const MFDB = (function () {
+    let p = null;
+    function db() { if (!p) p = new Promise(function (res, rej) { let r; try { r = indexedDB.open('icon-mphoto', 1); } catch (e) { return rej(e); }
+      r.onupgradeneeded = function () { ['s', 'q', 'p'].forEach(function (n) { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); }); };
+      r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); return p; }
+    function tx(st, mode, fn) { return db().then(function (d) { return new Promise(function (res, rej) { const t = d.transaction(st, mode); const q = fn(t.objectStore(st)); t.oncomplete = function () { res(q && q.result); }; t.onerror = function () { rej(t.error); }; }); }); }
+    return {
+      get: function (st, k) { return tx(st, 'readonly', function (s) { return s.get(k); }).catch(function () { return null; }); },
+      put: function (st, k, v) { return tx(st, 'readwrite', function (s) { return s.put(v, k); }).catch(function () { return null; }); },
+      del: function (st, k) { return tx(st, 'readwrite', function (s) { return s.delete(k); }).catch(function () { return null; }); },
+      all: function (st) { return db().then(function (d) { return new Promise(function (res) { const out = [], t = d.transaction(st, 'readonly'), c = t.objectStore(st).openCursor();
+        c.onsuccess = function () { const cu = c.result; if (cu) { out.push({ k: cu.key, v: cu.value }); cu.continue(); } else res(out); }; c.onerror = function () { res(out); }; }); }).catch(function () { return []; }); }
+    };
+  })();
+  let MF_ST = {}, MF_Q = [], MF_SRV = {};        // MF_ST: до отчёта (ключ «проект#ячейка»), MF_Q: ждут отправки, MF_SRV: с сервера по проекту
+  MFDB.all('s').then(function (L) { L.forEach(function (e) { if (!MF_ST[e.k]) MF_ST[e.k] = e.v; }); });
+  MFDB.all('q').then(function (L) { MF_Q = L.map(function (e) { return e.v; }); });
+  function mfId() { return 'mf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function mfDM(ymd) { const p = String(ymd || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; }
+  function mfFreeUntil() { try { return String(pInfo(reporter).nophoto || ''); } catch (e) { return ''; } }
+  function mfFree() { const d = mfFreeUntil(); return !!d && d >= localToday(); }
+  function mfStSave(sk) { const s = MF_ST[sk]; if (!s) return; MFDB.put('s', sk, { id: s.id, t: s.t, label: s.label, why: s.why || '', p1: !!s.p1, p2: !!s.p2 }); }
+  function mfDrop(sk) { const s = MF_ST[sk]; if (!s) return; delete MF_ST[sk]; MFDB.del('s', sk); MFDB.del('p', 'mf1:' + s.id); MFDB.del('p', 'mf2:' + s.id); }
+  async function mfCompress(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await new Promise(function (res, rej) { const i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = url; });
+      let w = im.naturalWidth, h = im.naturalHeight; const k = Math.min(1, 1600 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); return c.toDataURL('image/jpeg', 0.78);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  // окно «Фото двери»: обе стороны; resolve({p1,p2}) | ({why}) без фото | null — отмена
+  function mfAsk(desc) {
+    return new Promise(function (res) {
+      const mgr = mpIsMgr(), free = !mgr && mfFree(), canSkip = mgr || free;
+      const ph = { 1: '', 2: '' };
+      const o = document.createElement('div'); o.className = 'sm-modal open'; o.id = 'mf-modal'; o.style.zIndex = '100000';
+      const slot = function (n) { return '<div class="mf-s" data-s="' + n + '"><div class="mf-h">' + escapeHtml(L2('Taraf', 'Сторона')) + ' ' + n + '</div><img alt="" hidden><div class="mf-b">' +
+        '<button type="button" data-cam="' + n + '">📷 ' + escapeHtml(L2('Fotoğraf çek', 'Сфотографировать')) + '</button><button type="button" data-pick="' + n + '">' + escapeHtml(L2('Fotoğraf seç', 'Выбрать фото')) + '</button></div></div>'; };
+      o.innerHTML = '<div class="box" style="max-width:420px"><div style="font-weight:700;font-size:16px;margin-bottom:2px">' + escapeHtml(L2('Kapının fotoğrafı', 'Фото двери')) + '</div>' +
+        '<div class="t">' + escapeHtml(desc) + '<br>' + escapeHtml(L2('Kapıyı iki taraftan çekin.', 'Сфотографируйте дверь с двух сторон.')) + (canSkip ? '' : ' ' + escapeHtml(L2('İki fotoğraf zorunlu.', 'Оба фото обязательны.'))) + '</div>' +
+        '<div class="mf-g">' + slot(1) + slot(2) + '</div><div class="err" id="mf-err"></div>' +
+        '<input type="file" accept="image/*" capture="environment" hidden id="mf-fc"><input type="file" accept="image/*" hidden id="mf-fp">' +
+        '<div class="btns"><button type="button" id="mf-c">' + escapeHtml(L2('İptal', 'Отмена')) + '</button>' +
+        (canSkip ? '<button type="button" id="mf-n">' + escapeHtml(mgr ? L2('Fotoğrafsız', 'Без фото') : L2('Fotoğrafsız', 'Без фото') + ' (' + L2('izin ', 'можно до ') + mfDM(mfFreeUntil()) + ')') + '</button>' : '') +
+        '<button type="button" class="ok" id="mf-ok" disabled>OK</button></div></div>';
+      document.body.appendChild(o);
+      const q = function (s) { return o.querySelector(s); };
+      let side = 1;
+      const paint = function () {
+        [1, 2].forEach(function (n) { const s = q('.mf-s[data-s="' + n + '"]'), im = s.querySelector('img'); if (ph[n]) { im.src = ph[n]; im.hidden = false; s.classList.add('on'); s.querySelector('[data-cam]').textContent = '📷 ' + L2('Yeniden çek', 'Переснять'); } });
+        q('#mf-ok').disabled = !(ph[1] && ph[2]);
+      };
+      const take = function (n, id) { side = n; const f = q(id); f.value = ''; f.click(); };
+      o.querySelectorAll('[data-cam]').forEach(function (b) { b.onclick = function () { take(Number(b.dataset.cam), '#mf-fc'); }; });
+      o.querySelectorAll('[data-pick]').forEach(function (b) { b.onclick = function () { take(Number(b.dataset.pick), '#mf-fp'); }; });
+      ['#mf-fc', '#mf-fp'].forEach(function (id) { q(id).addEventListener('change', async function () {
+        const f = this.files && this.files[0]; if (!f) return;
+        q('#mf-err').textContent = L2('İşleniyor…', 'Обработка…');
+        try { ph[side] = await mfCompress(f); q('#mf-err').textContent = ''; paint(); } catch (e) { q('#mf-err').textContent = L2('Fotoğraf açılamadı.', 'Не удалось открыть фото.'); }
+      }); });
+      const done = function (v) { o.remove(); res(v); };
+      q('#mf-c').onclick = function () { done(null); };
+      if (q('#mf-n')) q('#mf-n').onclick = function () { done({ p1: ph[1], p2: ph[2], why: mgr ? 'руководитель' : 'разрешено до ' + mfDM(mfFreeUntil()) }); };
+      q('#mf-ok').onclick = function () { if (!(ph[1] && ph[2])) { q('#mf-err').textContent = L2('İki fotoğraf gerekli.', 'Нужны оба фото.'); return; } done({ p1: ph[1], p2: ph[2] }); };
+    });
+  }
+  // шильдик → фото
+  const _smAskLabelMF = smAskLabel;
+  smAskLabel = async function (x, cur, canRemove) {
+    const sk = smProj + '#' + smKey(x.si, x.row.r, x.it.col);
+    const res = await _smAskLabelMF(x, cur, canRemove);
+    if (res === 'remove') { mfDrop(sk); return res; }
+    if (!res || !res.val || smMode !== 'montaj') return res;
+    if (MF_ST[sk]) { MF_ST[sk].label = res.val; mfStSave(sk); return res; }   // номер поправили — фото уже есть
+    const ph = await mfAsk(smDesc(x.sh, x.row) + ' · № ' + res.val);
+    if (!ph) return null;
+    const s = { id: mfId(), t: Date.now(), label: res.val, why: ph.why || '', p1: !!ph.p1, p2: !!ph.p2 };
+    MF_ST[sk] = s; mfStSave(sk);
+    if (ph.p1) MFDB.put('p', 'mf1:' + s.id, ph.p1);
+    if (ph.p2) MFDB.put('p', 'mf2:' + s.id, ph.p2);
+    return res;
+  };
+  // в отчёт — ID фото у двери
+  const _smPublicMF = smPublic;
+  smPublic = function (x) {
+    const o = _smPublicMF(x);
+    if (x && x.it && x.it.door) { const s = MF_ST[smProj + '#' + smKey(x.si, x.row.r, x.it.col)]; if (s) o.foto = s.id; }
+    return o;
+  };
+  // отчёт отправлен/в очереди → фото в очередь отправки; лишние (выбор сняли) — удаляются
+  const _smApplyMF = smApply;
+  smApply = function (sm, data) {
+    try { mfCommit(sm, data); } catch (e) {}
+    return _smApplyMF(sm, data);
+  };
+  function mfCommit(sm, data) {
+    const pre = smProj + '#', used = {};
+    (sm.add || []).forEach(function (x) {
+      if (!x || !x.it || !x.it.door) return;
+      const sk = pre + smKey(x.si, x.row.r, x.it.col), s = MF_ST[sk]; if (!s) return;
+      const rec = { id: s.id, k: smProj, sayfa: x.sh.name, satir: x.row.r, blok: x.row.blok, kat: x.row.kat, marka: x.row.mirka,
+        sildik: _smPublicMF(x).sildik || s.label, t: s.t, tarih: data.tarih, rid: data.rapor_id, why: s.why || '', p1: s.p1, p2: s.p2, who: reporter };
+      used[sk] = 1; MF_Q.push(rec); MFDB.put('q', rec.id, rec); delete MF_ST[sk]; MFDB.del('s', sk);
+    });
+    Object.keys(MF_ST).forEach(function (sk) { if (sk.indexOf(pre) === 0 && !used[sk]) mfDrop(sk); });
+    setTimeout(mfFlush, 1500);
+  }
+  let mfBusy = false;
+  async function mfFlush() {
+    if (mfBusy || !MF_Q.length || !serverUrl() || !pin || !navigator.onLine) return;
+    mfBusy = true;
+    try {
+      for (const r of MF_Q.slice()) {
+        const p1 = r.p1 ? await MFDB.get('p', 'mf1:' + r.id) : '', p2 = r.p2 ? await MFDB.get('p', 'mf2:' + r.id) : '';
+        const rec = Object.assign({}, r); delete rec.p1; delete rec.p2;
+        let j = null;
+        try { j = await api({ a: 'mf_put', token: pin, rec: rec, p1: p1 ? String(p1).split(',')[1] : '', p2: p2 ? String(p2).split(',')[1] : '' }); } catch (e) { break; }
+        if (!j || !j.ok) break;
+        MF_Q = MF_Q.filter(function (x) { return x.id !== r.id; }); await MFDB.del('q', r.id);
+      }
+    } finally { mfBusy = false; }
+    MF_SRV = {};
+  }
+  setTimeout(mfFlush, 7000); setInterval(mfFlush, 60000); window.addEventListener('online', function () { setTimeout(mfFlush, 2000); });
+  async function mfServer(k, fresh) {
+    const main = String(k || '').split('.')[0]; if (!main || !serverUrl() || !pin) return null;
+    const c = MF_SRV[main]; if (c && !fresh && Date.now() - c.t < 60000) return c.list;
+    try { const j = await api(null, 'a=mf&k=' + encodeURIComponent(main) + '&token=' + encodeURIComponent(pin)); if (j && j.ok) { MF_SRV[main] = { t: Date.now(), list: j.list || [] }; return MF_SRV[main].list; } } catch (e) {}
+    return c ? c.list : null;
+  }
+  // Excel: столбцы «Фото монтажа 1/2» со ссылками (в копии книги, сама шахматка не меняется)
+  async function mfXlsBuf(wb, k) {
+    const buf = await wb.xlsx.writeBuffer();
+    try {
+      const L = await mfServer(k, true); if (!L || !L.length) return buf;
+      const by = {}; L.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); }).forEach(function (x) { if (x.k === k && !/монтаж отменён/.test(x.st)) by[x.sayfa + '|' + x.satir] = x; });
+      if (!Object.keys(by).length) return buf;
+      const wb2 = new ExcelJS.Workbook(); await wb2.xlsx.load(buf);
+      smParse(wb2).forEach(function (sh) {
+        if (!Object.keys(by).some(function (key) { return key.indexOf(sh.name + '|') === 0; })) return;
+        const ws = sh.ws, hr = ws.getRow(sh.hr); let c1 = 0, c2 = 0, last = 0;
+        hr.eachCell({ includeEmpty: false }, function (c, col) { const v = smTxt(smVal(c)); last = Math.max(last, col); if (v === MF_H1) c1 = col; if (v === MF_H2) c2 = col; });
+        const st = smClone(hr.getCell(sh.cM).style);
+        if (!c1) { c1 = ++last; hr.getCell(c1).value = MF_H1; hr.getCell(c1).style = st; ws.getColumn(c1).width = 15; }
+        if (!c2) { c2 = ++last; hr.getCell(c2).value = MF_H2; hr.getCell(c2).style = smClone(st); ws.getColumn(c2).width = 15; }
+        (sh.allRows || sh.rows).forEach(function (row) {
+          const x = by[sh.name + '|' + row.r], rr = ws.getRow(row.r); if (!x) return;
+          const lk = function (u, tx) { return u ? { text: tx, hyperlink: u } : (x.st && x.st !== 'ok' ? 'без фото' : null); };
+          rr.getCell(c1).value = lk(x.u1, 'Фото 1'); rr.getCell(c2).value = lk(x.u2, 'Фото 2');
+          [c1, c2].forEach(function (c) { if (rr.getCell(c).value && rr.getCell(c).value.hyperlink) rr.getCell(c).font = { color: { argb: 'FF2D6CDF' }, underline: true }; });
+        });
+      });
+      return await wb2.xlsx.writeBuffer();
+    } catch (e) { return buf; }
+  }
+  // «Команда»: руководитель даёт монтажнику «без фото до …»
+  function mfTmBtn(x) {
+    if (x.rol === 'Yönetici') return '';
+    const on = x.nophoto && x.nophoto >= localToday();
+    return '<br><button type="button" class="mf-np' + (on ? ' on' : '') + '" data-np="' + escapeHtml(x.tr) + '" data-npd="' + escapeHtml(x.nophoto || '') + '">' +
+      escapeHtml(on ? L2('Fotoğrafsız: ', 'Без фото до ') + mfDM(x.nophoto) : L2('Fotoğraf zorunlu', 'Фото обязательно')) + '</button>';
+  }
+  async function mfTmClick(e) {
+    const b = e.target.closest('[data-np]'); if (!b) return;
+    const who = b.dataset.np, cur = b.dataset.npd || '';
+    const d7 = new Date(Date.now() + 7 * 86400000), def = cur && cur >= localToday() ? cur : d7.getFullYear() + '-' + String(d7.getMonth() + 1).padStart(2, '0') + '-' + String(d7.getDate()).padStart(2, '0');
+    const o = document.createElement('div'); o.className = 'sm-modal open'; o.style.zIndex = '100000';
+    o.innerHTML = '<div class="box"><div style="font-weight:700;margin-bottom:6px">' + escapeHtml(who) + '</div><div class="t">' + escapeHtml(L2('Bu tarihe kadar (dahil) kapıyı fotoğrafsız işaretleyebilir. Sonra fotoğraf yine zorunlu.', 'До этой даты (включительно) может отмечать двери без фото. Потом фото снова обязательно.')) + '</div>' +
+      '<input type="date" id="np-d" value="' + def + '" style="width:100%;box-sizing:border-box;font-size:17px"><div class="err" id="np-e"></div><div class="btns">' +
+      (cur ? '<button type="button" id="np-x">' + escapeHtml(L2('İzni kaldır', 'Убрать разрешение')) + '</button>' : '') +
+      '<button type="button" id="np-c">' + escapeHtml(L2('İptal', 'Отмена')) + '</button><button type="button" class="ok" id="np-o">' + escapeHtml(L2('Kaydet', 'Сохранить')) + '</button></div></div>';
+    document.body.appendChild(o);
+    const send = async function (until) {
+      o.querySelector('#np-e').textContent = L2('Kaydediliyor…', 'Сохранение…');
+      let j = null; try { j = await api({ a: 'nophoto', token: pin, who: who, until: until }); } catch (err) {}
+      if (!j || !j.ok) { o.querySelector('#np-e').textContent = j && j.error === 'unknown action' ? L2('Sunucu güncellenmeli', 'Нужно обновить серверный скрипт') : L2('Kaydedilemedi', 'Не сохранилось'); return; }
+      o.remove(); try { tmLoad(); } catch (err) {}
+    };
+    o.querySelector('#np-c').onclick = function () { o.remove(); };
+    if (o.querySelector('#np-x')) o.querySelector('#np-x').onclick = function () { send(''); };
+    o.querySelector('#np-o').onclick = function () { const v = o.querySelector('#np-d').value; if (!v) { o.querySelector('#np-e').textContent = L2('Tarih seçin', 'Выберите дату'); return; } send(v); };
+  }
+  { const st = document.createElement('style'); st.textContent =
+    '#mf-modal .mf-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0}' +
+    '#mf-modal .mf-s{border:1.5px dashed #cfd7e2;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:stretch}' +
+    '#mf-modal .mf-s.on{border-style:solid;border-color:#2D6CDF}' +
+    '#mf-modal .mf-h{font-size:13px;font-weight:700}' +
+    '#mf-modal .mf-s img{width:100%;height:110px;object-fit:cover;border-radius:8px;background:#F2F5FA}' +
+    '#mf-modal .mf-b{display:flex;flex-direction:column;gap:6px}' +
+    '#mf-modal .mf-b button{border:1.5px solid #cfd7e2;background:#fff;color:var(--ink);border-radius:9px;padding:9px 6px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}' +
+    '#mf-modal .mf-b button[data-cam]{background:#2D2D40!important;border-color:#2D2D40!important;color:#fff!important}' +
+    '#mf-modal .btns button:disabled{opacity:.45;cursor:default}' +
+    '.mf-np{margin-top:4px;border:1px solid #cfd7e2;background:#fff;border-radius:7px;padding:3px 7px;font:inherit;font-size:11.5px;cursor:pointer;color:#556A7B}' +
+    '.mf-np.on{background:#FFF4D6;border-color:#E0B84B;color:#7A5A00;font-weight:700}';
+    document.head.appendChild(st); }
+  Object.assign(L2T, {
+    'Taraf': ['Tomon', 'Тарап', 'Тараф'], 'Fotoğraf çek': ['Suratga olish', 'Сүрөткө тартуу', 'Акс гирифтан'], 'Fotoğraf seç': ['Rasm tanlash', 'Сүрөт тандоо', 'Интихоби акс'],
+    'Kapının fotoğrafı': ['Eshik rasmi', 'Эшиктин сүрөтү', 'Акси дар'], 'Kapıyı iki taraftan çekin.': ['Eshikni ikki tomondan suratga oling.', 'Эшикти эки тараптан тартыңыз.', 'Дарро аз ду тараф акс гиред.'],
+    'İki fotoğraf zorunlu.': ['Ikkala rasm majburiy.', 'Эки сүрөт тең милдеттүү.', 'Ҳарду акс ҳатмист.'], 'Fotoğrafsız': ['Rasmsiz', 'Сүрөтсүз', 'Бе акс'], 'izin ': ['ruxsat ', 'уруксат ', 'иҷозат то '],
+    'Yeniden çek': ['Qayta olish', 'Кайра тартуу', 'Аз нав гирифтан'], 'İşleniyor…': ['Ishlanmoqda…', 'Иштетилүүдө…', 'Коркард…'], 'Fotoğraf açılamadı.': ['Rasm ochilmadi.', 'Сүрөт ачылган жок.', 'Акс кушода нашуд.'],
+    'İki fotoğraf gerekli.': ['Ikkala rasm kerak.', 'Эки сүрөт керек.', 'Ҳарду акс лозим.'], 'Fotoğrafsız: ': ['Rasmsiz: ', 'Сүрөтсүз: ', 'Бе акс то '], 'Fotoğraf zorunlu': ['Rasm majburiy', 'Сүрөт милдеттүү', 'Акс ҳатмист'],
+    'İzni kaldır': ['Ruxsatni olib tashlash', 'Уруксатты алуу', 'Бекор кардани иҷозат'], 'Tarih seçin': ['Sanani tanlang', 'Күндү тандаңыз', 'Санаро интихоб кунед'],
+    'Bu tarihe kadar (dahil) kapıyı fotoğrafsız işaretleyebilir. Sonra fotoğraf yine zorunlu.': ['Shu sanagacha (kiritib) eshikni rasmsiz belgilashi mumkin. Keyin rasm yana majburiy.', 'Ушул күнгө чейин (кошо) эшикти сүрөтсүз белгилей алат. Андан кийин сүрөт кайра милдеттүү.', 'То ҳамин сана (бо он) дарро бе акс қайд карда метавонад. Баъд акс боз ҳатмист.'],
+    'Kaydediliyor…': ['Saqlanmoqda…', 'Сакталууда…', 'Захира…'], 'Kaydedilemedi': ['Saqlanmadi', 'Сакталган жок', 'Захира нашуд']
+  });
   async function smDownload() {
     if (!smWb) return;
     try {
@@ -4415,7 +4624,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
         (sh.allRows || sh.rows).forEach(function (row) { const o = OPD[si + '|' + row.r] || {}; const r = ws.getRow(row.r); r.getCell(cw).value = o.w || null; r.getCell(ch).value = o.h || null; });
       });
     } catch (e) {}
-    const buf = await smWb.xlsx.writeBuffer();
+    const buf = await mfXlsBuf(smWb, smProj);
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = smFileName.replace(/\s*\.xlsx$/i, '') + ' - guncel ' + localToday() + '.xlsx';
@@ -4686,6 +4895,23 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     ready: function (w) { ICONMAP.win = w; $('mp-load').hidden = true; mpPushOut(); }
   };
   window.ICONMAP = ICONMAP;
+  // записи фото для двери карты: на устройстве (до отчёта и в очереди) + с сервера
+  ICONMAP.mountPhotos = async function (id) {
+    const l = mpLinkOf(id); if (!l || !smSheets[l.si]) return [];
+    const shn = smSheets[l.si].name, r = l.row.r, out = [], seen = {};
+    Object.keys(MF_ST).forEach(function (sk) { const p = sk.split('#'), kk = (p[1] || '').split('|'); if (p[0] !== smProj || Number(kk[0]) !== l.si || Number(kk[1]) !== r) return;
+      const s = MF_ST[sk]; seen[s.id] = 1; out.push({ id: s.id, label: s.label, who: reporter, t: s.t, why: s.why, p1: s.p1, p2: s.p2, pend: 1 }); });
+    MF_Q.forEach(function (x) { if (x.k !== smProj || x.sayfa !== shn || Number(x.satir) !== r || seen[x.id]) return; seen[x.id] = 1; out.push({ id: x.id, label: x.sildik, who: x.who, t: x.t, why: x.why, p1: x.p1, p2: x.p2, pend: 1 }); });
+    const L = await mfServer(smProj, false) || [];
+    L.forEach(function (x) { if (x.k !== smProj || x.sayfa !== shn || Number(x.satir) !== r || seen[x.id]) return; seen[x.id] = 1; out.push({ id: x.id, label: x.sildik, who: x.who, t: x.t, st: x.st === 'ok' ? '' : x.st, p1: x.p1, p2: x.p2 }); });
+    return out.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+  };
+  ICONMAP.mfPhoto = async function (key) {
+    const loc = await MFDB.get('p', key); if (loc) return loc;
+    try { const j = await api(null, 'a=mk_photo&k=' + encodeURIComponent(String(smProj || '').split('.')[0]) + '&id=' + encodeURIComponent(key) + '&token=' + encodeURIComponent(pin));
+      if (j && j.ok) { const du = 'data:' + (j.mime || 'image/jpeg') + ';base64,' + j.data; MFDB.put('p', key, du); return du; } } catch (e) {}
+    return null;
+  };
   async function mpPushOut() {
     if (!mpIsMgr() || !smSheets.length || !ICONMAP.data || smSubCur) return;
     const list = []; ICONMAP.data.floors.forEach(function (f) { f.doors.forEach(function (d) { if (!mpLinkOf(d.id) && d.mark && !/^(Вр|Шт)/.test(d.mark)) list.push({ id: d.id, bld: f.bld, floor: f.name, mark: d.mark, rooms: (d.rooms || []).join(', ') }); }); });
@@ -4827,7 +5053,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       const rp = x.rep ? '<span class="ok">✓ ' + escapeHtml(L2('rapor ', 'отчёт ') + tmHM(x.rep.t)) + '</span>' : '<span class="no">' + escapeHtml(L2('rapor yok', 'отчёта нет')) + '</span>';
       return '<div class="tm-r"><div class="tm-dot' + (s2 === 2 ? ' on' : s2 ? ' day' : '') + '"></div><div class="tm-m"><div class="tm-n">' + escapeHtml(nm) + '<small>' + escapeHtml((x.id || '') + (x.rol === 'Yönetici' ? ' · ' + L2('yönetici', 'руководитель') : '')) + '</small></div>' +
         '<div class="tm-d">' + escapeHtml(where || '—') + (warn.length ? ' · <span class="w">' + escapeHtml(warn.join(' · ')) + '</span>' : '') + '</div></div>' +
-        '<div class="tm-x">' + seen + '<br>' + rp + '</div></div>';
+        '<div class="tm-x">' + seen + '<br>' + rp + mfTmBtn(x) + '</div></div>';
     }).join('') || '<div class="tm-d" style="padding:16px">' + escapeHtml(L2('Liste boş', 'Список пуст')) + '</div>';
   }
   function tmOpen() {
@@ -4836,7 +5062,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     o.innerHTML = '<div id="tm-box"><div id="tm-head"><b>' + escapeHtml(L2('Ekip', 'Команда')) + '</b><span id="tm-sub">' + escapeHtml(L2('yükleniyor…', 'загрузка…')) + '</span><button type="button" id="tm-ref">' + escapeHtml(L2('Yenile', 'Обновить')) + '</button><button type="button" id="tm-x">✕</button></div><div id="tm-sum"></div><div id="tm-list"></div></div>';
     document.body.appendChild(o);
     o.addEventListener('click', function (e) { if (e.target === o) tmClose(); });
-    $('tm-x').onclick = tmClose; $('tm-ref').onclick = tmLoad;
+    $('tm-x').onclick = tmClose; $('tm-ref').onclick = tmLoad; $('tm-list').addEventListener('click', mfTmClick);
     tmLoad(); tmTimer = setInterval(tmLoad, 30000);
   }
   $('tm-btn').addEventListener('click', tmOpen);
