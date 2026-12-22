@@ -1432,7 +1432,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     try {
       if (!serverUrl()) return err(L2('Önce sunucu adresini girin.', 'Сначала укажите адрес сервера.'));
       const j = await api({ a: 'login', login: v, pin: p });
-      if (!j || !j.ok) return err(j && j.error === 'locked' ? L2('Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.', 'Слишком много неверных попыток. Попробуйте через 15 минут.') : j && j.error === 'pin' ? t('pin_wrong') : t('err_send'));
+      if (!j || !j.ok) return err(j && j.error === 'locked' ? (j.min > 60 ? L2('Çok fazla hatalı deneme. 6 saat sonra tekrar deneyin veya yöneticiye söyleyin.', 'Слишком много неверных попыток. Попробуйте через 6 часов или сообщите руководителю.') : L2('Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.', 'Слишком много неверных попыток. Попробуйте через 15 минут.')) : j && j.error === 'pin' ? t('pin_wrong') : t('err_send'));
       // pin = пропуск от сервера (сам PIN на устройстве не хранится)
       reporter = j.user.tr; pin = j.token; lsSet('montaj_reporter', reporter); lsSet('montaj_pin', j.token); lsSet('montaj_login', v);
       if (!personel.some(function (x) { return x.tr === reporter; })) { personel = personel.concat([{ tr: j.user.tr, ru: j.user.ru || j.user.tr }]); renderPersonel(); }
@@ -1677,6 +1677,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   const OUTBOX_KEY = 'montaj_outbox_v1';
   // OUTX — отчёты, которым не хватило места в localStorage: лежат в IndexedDB (2026-12-22)
   let OUTX = [];
+  const OUT_ERR = {};   // почему отчёт из очереди не ушёл: forbidden | who | busy
   try { localStorage.removeItem('test_reports_v1'); } catch (e) {}   // старые копии отправленных отчётов: их никто не читал, а место занимали
   function outLs() { try { return JSON.parse(lsGet(OUTBOX_KEY) || '[]') || []; } catch (e) { return []; } }
   function getOutbox() { const L = outLs(); return L.concat(OUTX.filter(function (x) { return !L.some(function (y) { return y.rapor_id === x.rapor_id; }); })); }
@@ -1687,7 +1688,8 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     renderOutbox();
   }
   // true — отчёт точно записан в память телефона
-  async function outAdd(d) {
+  async function outAdd(d0) {
+    const d = Object.assign({}, d0, { _tk: pin });   // уйдёт от имени автора, даже если на телефоне войдёт другой человек
     let ok = outLsPut(outLs().concat([d]));
     if (!ok) { OUTX.push(d); ok = (await SMDB.put('outx', OUTX.slice())) != null; if (!ok) OUTX = OUTX.filter(function (x) { return x !== d; }); }
     renderOutbox(); return ok;
@@ -1701,16 +1703,26 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   function renderOutbox() {
     const n = getOutbox().length, bar = $('outbox-bar');
     bar.textContent = n ? t('outbox') + n : '';
+    const why = {}; getOutbox().forEach(function (d) { const e = OUT_ERR[d.rapor_id]; if (e) (why[e] = why[e] || []).push([d.saha, d.tarih ? d.tarih.split('-').reverse().slice(0, 2).join('.') : '', e === 'who' ? d.raporu_giren : ''].filter(Boolean).join(' · ')); });
+    Object.keys(why).forEach(function (e) {
+      const x = document.createElement('div'); x.style.marginTop = '4px';
+      x.textContent = (e === 'forbidden' ? L2('Sunucu kabul etmedi (projeye erişim yok), yöneticiye söyleyin: ', 'Сервер не принял (нет доступа к проекту), сообщите руководителю: ') :
+        e === 'who' ? L2('Başka çalışanın raporu, o giriş yapınca gider: ', 'Отчёт другого сотрудника, уйдёт после его входа: ') : L2('Sunucu meşgul, tekrar denenecek: ', 'Сервер занят, повторю: ')) + why[e].join('; ');
+      bar.appendChild(x);
+    });
     bar.classList.toggle('show', n > 0);
     try { mfBar(); } catch (e) {}
   }
 
+  // чьим пропуском отправлять: свой — текущим, отчёт другого человека с этого телефона — его пропуском ('' — нужен его вход)
+  function tokFor(who, tk) { return !who || who === reporter ? pin : (tk || ''); }
   // Make şifreyi kontrol eder: doğruysa "OK" döner, yanlışsa hiçbir şey yazmaz ("Accepted").
   async function postReport(data) {
-    const j = await api({ a: 'report', token: pin, data: Object.assign({}, data, { raporu_giren: data.raporu_giren || reporter }) });
+    const body = Object.assign({}, data, { raporu_giren: data.raporu_giren || reporter }); delete body._tk;
+    const j = await api({ a: 'report', token: tokFor(data.raporu_giren, data._tk) || pin, data: body });
     if (!j || !j.ok) {
       if (j && j.error === 'auth') { const e = new Error('PIN'); e.pin = true; throw e; }
-      const e = new Error((j && j.error) || 'server'); e.http = true; throw e;
+      const e = new Error((j && j.error) || 'server'); e.http = true; e.again = !!(j && j.again) || /lock timeout/i.test(e.message); throw e;
     }
   }
   function pinRejected() {
@@ -1724,13 +1736,21 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     if (flushing || !navigator.onLine) return;
     flushing = true; let sent = 0;
     try {
-      let list = getOutbox();
-      while (list.length) {
+      let bad = 0;
+      for (const d of getOutbox()) {   // отказ по одному отчёту не держит остальные (2026-12-22)
         if (!pin) break;
-        try { await postReport(list[0]); } catch (e) { if (e.pin) pinRejected(); break; }
-        outDel(list[0].rapor_id); list = getOutbox(); sent++;
+        const own = !d.raporu_giren || d.raporu_giren === reporter;
+        if (!own && !d._tk) { OUT_ERR[d.rapor_id] = 'who'; continue; }
+        try { await postReport(d); }
+        catch (e) {
+          if (e.pin) { if (own) { pinRejected(); break; } OUT_ERR[d.rapor_id] = 'who'; continue; }
+          if (!e.http) break;                                   // нет связи
+          if (e.message === 'forbidden') { OUT_ERR[d.rapor_id] = 'forbidden'; continue; }
+          OUT_ERR[d.rapor_id] = 'busy'; if (++bad >= 2) break; continue;
+        }
+        delete OUT_ERR[d.rapor_id]; bad = 0; outDel(d.rapor_id); sent++;
       }
-    } finally { flushing = false; if (sent) setTimeout(smSyncAll, 300); }
+    } finally { flushing = false; renderOutbox(); if (sent) setTimeout(smSyncAll, 300); }
   }
   window.addEventListener('online', flushOutbox);
   setInterval(function () { if (getOutbox().length) flushOutbox(); }, 45000);
@@ -2470,6 +2490,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     "Nesne": ["Obyekt", "Объект", "Объект"]
   });
   Object.assign(L2T, {"Telefonun hafızası dolu, rapor KAYDEDİLMEDİ. Uygulamayı kapatmayın: internet gelince tekrar «Gönder»e basın.": ["Telefon xotirasi to‘la, hisobot SAQLANMADI. Ilovani yopmang: internet paydo bo‘lgach, yana «Yuborish»ni bosing.", "Телефондун эс тутуму толгон, отчёт САКТАЛГАН ЖОК. Тиркемени жаппаңыз: интернет чыкканда «Жөнөтүү» баскычын кайра басыңыз.", "Хотираи телефон пур аст, ҳисобот САБТ НАШУД. Барномаро напӯшед: вақте ки интернет пайдо шавад, боз «Фиристодан»-ро пахш кунед."], "Telefonun hafızası dolu: fotoğraflar kaydedilmedi. Uygulamayı kapatmayın, raporu internet varken gönderin.": ["Telefon xotirasi to‘la: suratlar saqlanmadi. Ilovani yopmang, hisobotni internet borligida yuboring.", "Телефондун эс тутуму толгон: сүрөттөр сакталган жок. Тиркемени жаппаңыз, отчётту интернет барда жөнөтүңүз.", "Хотираи телефон пур аст: суратҳо сабт нашуданд. Барномаро напӯшед, ҳисоботро ҳангоми интернет фиристед."], "Gönderilmeyi bekleyen kapı fotoğrafları: ": ["Yuborilishini kutayotgan eshik suratlari: ", "Жөнөтүүнү күткөн эшик сүрөттөрү: ", "Суратҳои дар, ки мунтазири фиристодананд: "], "gönderiliyor…": ["yuborilmoqda…", "жөнөтүлүүдө…", "фиристода мешавад…"], "internet yok, bağlantı gelince gider": ["internet yo‘q, aloqa paydo bo‘lgach o‘zi ketadi", "интернет жок, байланыш чыкканда өзү кетет", "интернет нест, баъди пайдо шудани алоқа худаш меравад"], "sunucu henüz güncellenmedi, yöneticiye söyleyin": ["server hali yangilanmagan, rahbarga ayting", "сервер азырынча жаңырган жок, жетекчиге айтыңыз", "сервер ҳоло нав нашудааст, ба роҳбар гӯед"], "sunucu meşgul, tekrar denenecek": ["server band, yana urinib ko‘riladi", "сервер бош эмес, кайра аракет кылынат", "сервер банд аст, боз кӯшиш мешавад"], "Sunucu kabul etmedi (projeye erişim yok), yöneticiye söyleyin: ": ["Server qabul qilmadi (loyihaga ruxsat yo‘q), rahbarga ayting: ", "Сервер кабыл алган жок (долбоорго уруксат жок), жетекчиге айтыңыз: ", "Сервер қабул накард (дастрасӣ ба лоиҳа нест), ба роҳбар гӯед: "], "Fotoğraf telefonda bulunamadı, tekrar çekin:": ["Surat telefonda topilmadi, qayta oling:", "Сүрөт телефондон табылган жок, кайра тартыңыз:", "Сурат дар телефон ёфт нашуд, аз нав гиред:"], "Şimdi gönder": ["Hozir yuborish", "Азыр жөнөтүү", "Ҳозир фиристодан"], "Bu arada yeni işaretler geldi: uyarıları tekrar kontrol edin.": ["Shu orada yangi belgilar keldi: ogohlantirishlarni yana tekshiring.", "Бул арада жаңы белгилер келди: эскертүүлөрдү кайра текшериңиз.", "Дар ин муддат қайдҳои нав омаданд: огоҳиҳоро боз санҷед."], "Liste değiştirilmedi.": ["Ro‘yxat o‘zgartirilmadi.", "Тизме өзгөртүлгөн жок.", "Феҳрист тағйир дода нашуд."], "yeni listede kapısı bulunamayan işaret: ": ["yangi ro‘yxatda eshigi topilmagan belgilar: ", "жаңы тизмеде эшиги табылбаган белгилер: ", "қайдҳое, ки дари онҳо дар феҳристи нав ёфт нашуд: "], "bağlantı yok": ["aloqa yo‘q", "байланыш жок", "алоқа нест"], "sunucu yanıt vermiyor": ["server javob bermayapti", "сервер жооп берген жок", "сервер ҷавоб намедиҳад"]});
+  Object.assign(L2T, {"Sunucu kabul etmedi: bu projeye erişiminiz yok. Rapor telefonda saklandı, yöneticiye söyleyin.": ["Server qabul qilmadi: bu loyihaga ruxsatingiz yo‘q. Hisobot telefonda saqlandi, rahbarga ayting.", "Сервер кабыл алган жок: бул долбоорго уруксатыңыз жок. Отчёт телефондо сакталды, жетекчиге айтыңыз.", "Сервер қабул накард: шумо ба ин лоиҳа дастрасӣ надоред. Ҳисобот дар телефон сабт шуд, ба роҳбар гӯед."], "Sunucu meşgul. Rapor telefonda saklandı ve kendiliğinden gönderilecek.": ["Server band. Hisobot telefonda saqlandi va o‘zi yuboriladi.", "Сервер бош эмес. Отчёт телефондо сакталды, өзү жөнөтүлөт.", "Сервер банд аст. Ҳисобот дар телефон сабт шуд ва худаш фиристода мешавад."], "Sunucu meşgul, tekrar denenecek: ": ["Server band, yana urinib ko‘riladi: ", "Сервер бош эмес, кайра аракет кылынат: ", "Сервер банд аст, боз кӯшиш мешавад: "], "Başka çalışanın raporu, o giriş yapınca gider: ": ["Boshqa xodimning hisoboti, u kirgach yuboriladi: ", "Башка кызматкердин отчёту, ал киргенде кетет: ", "Ҳисоботи корманди дигар, баъди вуруди ӯ меравад: "], "Başka çalışanın fotoğrafları, o giriş yapınca gider: ": ["Boshqa xodimning suratlari, u kirgach yuboriladi: ", "Башка кызматкердин сүрөттөрү, ал киргенде кетет: ", "Суратҳои корманди дигар, баъди вуруди ӯ мераванд: "], "Çok fazla hatalı deneme. 6 saat sonra tekrar deneyin veya yöneticiye söyleyin.": ["Noto‘g‘ri urinishlar juda ko‘p. 6 soatdan keyin urinib ko‘ring yoki rahbarga ayting.", "Туура эмес аракеттер өтө көп. 6 сааттан кийин аракет кылыңыз же жетекчиге айтыңыз.", "Кӯшишҳои нодуруст хеле зиёд. Баъд аз 6 соат кӯшиш кунед ё ба роҳбар гӯед."], "bekleyen kapı fotoğrafı: ": ["yuborilishini kutayotgan eshik suratlari: ", "жөнөтүүнү күткөн эшик сүрөттөрү: ", "суратҳои дар, ки мунтазири фиристодананд: "], "hatalı PIN denemesi: ": ["noto‘g‘ri PIN urinishlari: ", "туура эмес PIN аракеттери: ", "кӯшишҳои PIN-и нодуруст: "]});
   function L2(tr, ru) {
     if (lang === 'tr') return tr; if (lang === 'ru') return ru;
     const x = L2T[tr]; const i = { uz: 0, ky: 1, tg: 2 }[lang];
@@ -4597,7 +4618,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       if (!x || !x.it || !x.it.door) return;
       const sk = pre + smKey(x.si, x.row.r, x.it.col), s = MF_ST[sk]; if (!s) return;
       const rec = { id: s.id, k: smProj, sayfa: x.sh.name, satir: x.row.r, blok: x.row.blok, kat: x.row.kat, marka: x.row.mirka,
-        sildik: _smPublicMF(x).sildik || s.label, t: s.t, tarih: data.tarih, rid: data.rapor_id, why: s.why || '', p1: s.p1, p2: s.p2, who: reporter };
+        sildik: _smPublicMF(x).sildik || s.label, t: s.t, tarih: data.tarih, rid: data.rapor_id, why: s.why || '', p1: s.p1, p2: s.p2, who: reporter, tk: pin };
       used[sk] = 1; MF_Q.push(rec); MFDB.put('q', rec.id, rec); delete MF_ST[sk]; MFDB.del('s', sk);
     });
     Object.keys(MF_ST).forEach(function (sk) { if (sk.indexOf(pre) === 0 && !used[sk] && !MF_ST[sk].lost) mfDrop(sk); });
@@ -4613,15 +4634,16 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       for (const r of L) {
         const p1 = r.p1 ? await mfGetPhoto('mf1:' + r.id) : '', p2 = r.p2 ? await mfGetPhoto('mf2:' + r.id) : '';
         if ((r.p1 && !p1) || (r.p2 && !p2)) { r.err = 'nofile'; continue; }
-        const rec = Object.assign({}, r); delete rec.p1; delete rec.p2; delete rec.err;
+        const rec = Object.assign({}, r); delete rec.p1; delete rec.p2; delete rec.err; delete rec.tk;
+        const own = !r.who || r.who === reporter, tk = tokFor(r.who, r.tk); if (!tk) { r.err = 'who'; continue; }
         let j = null;
-        try { j = await api({ a: 'mf_put', token: pin, rec: rec, p1: p1 ? String(p1).split(',')[1] : '', p2: p2 ? String(p2).split(',')[1] : '' }); } catch (e) { mfNet = 'net'; break; }
+        try { j = await api({ a: 'mf_put', token: tk, rec: rec, p1: p1 ? String(p1).split(',')[1] : '', p2: p2 ? String(p2).split(',')[1] : '' }); } catch (e) { mfNet = 'net'; break; }
         if (j && j.ok) {
           MF_Q = MF_Q.filter(function (x) { return x.id !== r.id; }); await MFDB.del('q', r.id); delete MF_MEM['mf1:' + r.id]; delete MF_MEM['mf2:' + r.id];
           sent++; bad = 0; mfBar(); continue;
         }
         const er = String((j && j.error) || 'server');
-        if (er === 'auth') { mfNet = 'auth'; break; }
+        if (er === 'auth') { if (own) { mfNet = 'auth'; break; } r.err = 'who'; continue; }
         if (er === 'unknown action') { mfNet = 'old'; break; }   // скрипт в Google ещё не обновлён
         if (er === 'forbidden' || er === 'bad rec') { r.err = er; continue; }
         r.err = 'busy'; if (++bad >= 2) { mfNet = 'busy'; break; }   // сервер занят: не долбим, повторим через минуту
@@ -4640,6 +4662,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     let h = '<div><b>' + escapeHtml(L2('Gönderilmeyi bekleyen kapı fotoğrafları: ', 'Фото дверей ждут отправки: ')) + MF_Q.length + '</b>' +
       escapeHtml(mfBusy ? ' · ' + L2('gönderiliyor…', 'отправляю…') : off ? ' · ' + L2('internet yok, bağlantı gelince gider', 'нет связи, уйдут сами') : mfNet === 'old' ? ' · ' + L2('sunucu henüz güncellenmedi, yöneticiye söyleyin', 'сервер ещё не обновлён, сообщите руководителю') : mfNet === 'busy' ? ' · ' + L2('sunucu meşgul, tekrar denenecek', 'сервер занят, повторю') : '') + '</div>';
     if (fb.length) h += '<div style="margin-top:4px">' + escapeHtml(L2('Sunucu kabul etmedi (projeye erişim yok), yöneticiye söyleyin: ', 'Сервер не принял (нет доступа к проекту), сообщите руководителю: ')) + names(fb) + '</div>';
+    const wh = by('who'); if (wh.length) h += '<div style="margin-top:4px">' + escapeHtml(L2('Başka çalışanın fotoğrafları, o giriş yapınca gider: ', 'Фото другого сотрудника, уйдут после его входа: ')) + names(wh) + '</div>';
     if (nf.length) h += '<div style="margin-top:4px">' + escapeHtml(L2('Fotoğraf telefonda bulunamadı, tekrar çekin:', 'Фото не найдено в телефоне, снимите заново:')) + ' ' + nf.map(function (r) { return '<button type="button" class="pj-b" data-re="' + escapeHtml(r.id) + '" style="margin:4px 6px 0 0">📷 ' + escapeHtml(mfRecName(r)) + '</button>'; }).join('') + '</div>';
     if (!mfBusy) h += '<button type="button" class="pj-b" id="mf-now" style="margin-top:8px;min-height:40px">' + escapeHtml(L2('Şimdi gönder', 'Отправить сейчас')) + '</button>';
     b.innerHTML = h;
@@ -5146,7 +5169,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const now = Date.now(); if (!force && now - hbLast < 110000) return; if (force && now - hbLast < 15000) return;
     hbLast = now;
     try {
-      const q = 'a=hb&token=' + encodeURIComponent(pin) + '&s=' + encodeURIComponent(sahaInput.value.trim()) + '&sc=' + hbScreen() + '&un=' + hbUnsent() + '&ob=' + getOutbox().length;
+      const q = 'a=hb&token=' + encodeURIComponent(pin) + '&s=' + encodeURIComponent(sahaInput.value.trim()) + '&sc=' + hbScreen() + '&un=' + hbUnsent() + '&ob=' + getOutbox().length + '&ph=' + MF_Q.length;
       const j = await api(null, q);
       if (j && j.ok && !j.hb) hbOff = true;   // сервер ещё старый — не нагружаем
     } catch (e) {}
@@ -5179,6 +5202,8 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       const warn = [];
       if (s2 && x.un) warn.push(L2('gönderilmemiş işaret: ', 'не отправлено отметок: ') + x.un);
       if (s2 && x.ob) warn.push(L2('kuyrukta rapor: ', 'отчётов ждут связи: ') + x.ob);
+      if (s2 && x.ph) warn.push(L2('bekleyen kapı fotoğrafı: ', 'фото дверей ждут отправки: ') + x.ph);
+      if (x.bad >= 5) warn.push('🔒 ' + L2('hatalı PIN denemesi: ', 'неверных попыток PIN: ') + x.bad);
       const seen = s2 === 2 ? '<span class="ok">' + escapeHtml(L2('çevrimiçi', 'в сети')) + '</span>' : (x.t ? escapeHtml(L2('görüldü ', 'был ') + (s2 ? tmHM(x.t) : tmDM(x.t))) : escapeHtml(L2('girmedi', 'не заходил')));
       const rp = x.rep ? '<span class="ok">✓ ' + escapeHtml(L2('rapor ', 'отчёт ') + tmHM(x.rep.t)) + '</span>' : '<span class="no">' + escapeHtml(L2('rapor yok', 'отчёта нет')) + '</span>';
       return '<div class="tm-r"><div class="tm-dot' + (s2 === 2 ? ' on' : s2 ? ' day' : '') + '"></div><div class="tm-m"><div class="tm-n">' + escapeHtml(nm) + '<small>' + escapeHtml((x.id || '') + (x.rol === 'Yönetici' ? ' · ' + L2('yönetici', 'руководитель') : '')) + '</small></div>' +
@@ -5740,8 +5765,10 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       if (data.sm_k) setTimeout(smSyncAll, 300);
     } catch (err) {
       if (err.pin) { pinRejected(); }
-      else if (err.http) { showStatus('Hata: ' + err.message); }
+      else if (err.http && !err.again) { showStatus('Hata: ' + err.message); }
       else {
+        // сервер ответил ошибкой — тоже в очередь с тем же номером: повтор не удвоит количество (2026-12-22)
+        const httpE = err.http ? (err.message === 'forbidden' ? 'forbidden' : 'busy') : ''; if (httpE) OUT_ERR[data.rapor_id] = httpE;
         if (!(await outAdd(data))) {   // память заполнена: отчёт не записан — отметки и форма остаются на экране (2026-12-22)
           drRetry = { id: data.rapor_id, sig: drSig(data) };   // первая попытка могла дойти до сервера: повтор того же отчёта — с тем же номером
           showStatus(L2('Telefonun hafızası dolu, rapor KAYDEDİLMEDİ. Uygulamayı kapatmayın: internet gelince tekrar «Gönder»e basın.', 'Память телефона заполнена, отчёт НЕ сохранён. Не закрывайте приложение: появится связь — нажмите «Отправить» ещё раз.'));
@@ -5749,7 +5776,8 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
         }
         if (aktifPlan) items.forEach(function (it) { if (aktifPlan.items[it.id]) aktifPlan.items[it.id].yapilan += it.adet; });
         const smOzetQ = smApply(sm, data); drClear();     // grs_v13: kuyruğa girse de işaretler temizlensin, ikinci kez gönderilmesin
-        showSuccess(true, t('queued_detail') + ' ' + ozet + smOzetQ);
+        showSuccess(true, (httpE === 'forbidden' ? L2('Sunucu kabul etmedi: bu projeye erişiminiz yok. Rapor telefonda saklandı, yöneticiye söyleyin.', 'Сервер не принял: у вас нет доступа к этому проекту. Отчёт сохранён в телефоне, сообщите руководителю.')
+          : httpE ? L2('Sunucu meşgul. Rapor telefonda saklandı ve kendiliğinden gönderilecek.', 'Сервер занят. Отчёт сохранён в телефоне и уйдёт сам.') : t('queued_detail')) + ' ' + ozet + smOzetQ);
       }
     } finally {
       submitBtn.disabled = false;
