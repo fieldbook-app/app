@@ -345,6 +345,12 @@
   .sm-mode button.active{background:#fff;color:var(--paper-deep)}
   body.sm-teslim .sm-mode button.active{background:#e2b64a;color:#1d1400}
   .sm-mode.in-page{margin:8px 12px 0}
+  .sm-find{display:flex;gap:8px;padding:8px 12px 0}
+  .sm-find input{flex:1 1 0;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:1px solid #b8c0c9;border-radius:8px;background:#fff;color:#000}
+  .sm-find button{flex:none;font:inherit;font-size:13px;font-weight:700;padding:8px 10px;border:1px solid #b8c0c9;border-radius:8px;background:#fff;color:#000;cursor:pointer}
+  .sm-find button.on{background:#2d2d40!important;border-color:#2d2d40!important;color:#fff!important}
+  .sm-table tr.sm-bh td{background:#e8edf3!important;color:#000!important;font-weight:700;text-align:left;padding:6px 10px}
+  .sm-none{padding:28px 16px;text-align:center;color:#000;font-size:15px}
   .sm-legend i.off{background:#f7f8fa;border-color:#e3e7ec}
   .sm-legend i.avail{background:#d5dae0;border-color:#c2c9d1}
   .sm-legend i.ton{background:#7d8894;border-color:#7d8894}
@@ -975,6 +981,7 @@ html body #report-form textarea#saha-tanim{min-height:64px;resize:vertical}
           <button type="button" data-mode="sok" data-i18n="sm_mode_sok">Sök-tak</button>
           <button type="button" data-mode="hazir" data-i18n="sm_mode_haz">Hazır değil</button>
   </div>
+  <div class="sm-find"><input type="search" id="sm-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" id="sm-nf" aria-pressed="false"></button></div>
   <div class="sm-legend" id="sm-legend"></div>
   <div class="sm-tip" id="sm-tip"></div>
   <div style="text-align:center;margin:0 0 6px"><button type="button" id="sm-xls" class="pj-b">Excel indir</button></div>
@@ -2060,44 +2067,117 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = k + ' ' + L2('Şahmat görünümü', 'Шахматка') + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  function smRenderGrid() {
-    const cur = smCurRows(); if (!cur) { $('sm-scroll').innerHTML = ''; return; }
-    const sh = cur.sh, si = cur.si;
-    const showRoom = !!sh.roomCol && smRoomVisible();
-    const OPD = opGrid();
-    const nCols = smVisItems(sh).length + (showRoom ? 1 : 0);
-    let h = '<table class="sm-table' + (nCols <= 3 ? ' narrow' : '') + '"><thead><tr><th class="kat">' + escapeHtml(t('sm_kat')) + '</th>' + (showRoom ? '<th class="room">' + escapeHtml(L2('Oda', 'Комната')) + '</th>' : '') +
-      smVisItems(sh).map(function (it) { const n = smCountCol(si, cur.blok, it.col);
+  // ── поиск двери по всем блокам и фильтр «Не установлено» (2026-12-22) ──
+  let smFQ = '', smNF = false, smFQT = 0;
+  const SM_FIND_MAX = 150;
+  const SM_LAT = { 'а': 'a', 'в': 'b', 'с': 'c', 'е': 'e', 'ё': 'e', 'н': 'h', 'к': 'k', 'м': 'm', 'о': 'o', 'р': 'p', 'т': 't', 'х': 'x', 'у': 'y', 'д': 'd' };
+  // одинаковые на вид русские и латинские буквы — одно и то же; пробелы не важны
+  function smFindN(v) { return String(v == null ? '' : v).toLowerCase().replace(/[\u2010-\u2015]/g, '-').replace(/\s+/g, '').replace(/[а-яё]/g, function (c) { return SM_LAT[c] || c; }); }
+  function smFindS(v) { return v.replace(/[^\p{L}\p{N}]+/gu, ''); }
+  // 0 — нет, 1 — часть марки, комнаты или начало шильдика, 2 — точно
+  function smFindHit(q, row, lbl) {
+    const no = /^№/.test(q); if (no) q = q.replace(/^№/, ''); if (!q) return 0;
+    const plain = smFindS(q) === q, l = smFindN(lbl);
+    let best = l && l === q ? 2 : l && l.indexOf(q) === 0 ? 1 : 0;
+    if (!no) [row.mirka, row.room].forEach(function (v) {
+      const n = smFindN(v), p = plain ? smFindS(n) : n; if (!n) return;
+      if (n === q || p === q || p.replace(/^\p{L}+/u, '') === q) best = 2; else if (!best && (n.indexOf(q) >= 0 || p.indexOf(q) >= 0)) best = 1;
+    });
+    return best;
+  }
+  function smNfMode() { return smMode === 'montaj' || smMode === 'hazir'; }
+  function smNfOn() { return smNF && smNfMode(); }
+  // в строке есть неустановленное; отмеченное сегодня остаётся на экране, пока отчёт не отправлен
+  function smRowOpen(si, sh, row) { return smVisItems(sh).some(function (it) { return smApplicable(sh, row, it) && (!smDone(sh, row, it) || smUndo[smKey(si, row.r, it.col)]); }); }
+  function smFindRows() {
+    const q = smFindN(smFQ), rows = [], cx = [];
+    smSheets.forEach(function (sh, si) {
+      const door = sh.items.find(function (i) { return i.door; });
+      sh.blocks.forEach(function (blok) {
+        sh.rows.filter(function (x) { return x.blok === blok; }).sort(function (a, b) { return (smKatKey(b.kat) - smKatKey(a.kat)) || (a.r - b.r); }).forEach(function (row) {
+          const key = door ? smKey(si, row.r, door.col) : '', hit = smFindHit(q, row, smSel[key] ? smLabel[key] : smExistingLabel(sh, row));
+          if (hit) rows.push({ si: si, sh: sh, blok: blok, row: row, hit: hit });
+        });
+      });
+      (sh.cancelled || []).forEach(function (row) { if (smFindHit(q, row, '')) cx.push(row); });
+    });
+    return { rows: rows.filter(function (x) { return x.hit === 2; }).concat(rows.filter(function (x) { return x.hit !== 2; })), cx: cx };
+  }
+  function smFindBar(n) {
+    const i = $('sm-q'), b = $('sm-nf');
+    i.placeholder = L2('Kapı veya №', 'Дверь или №'); i.setAttribute('aria-label', i.placeholder); if (i.value !== smFQ) i.value = smFQ;
+    b.style.display = smNfMode() ? '' : 'none'; b.classList.toggle('on', smNF); b.setAttribute('aria-pressed', smNF ? 'true' : 'false');
+    b.textContent = L2('Takılmadı', 'Не установлено') + ': ' + n;
+  }
+  function smHeadRow(si, sh, blok, showRoom, OPD) {   // blok === null — поиск по всем блокам, счётчика «выбрано» нет
+    return '<thead><tr><th class="kat">' + escapeHtml(t('sm_kat')) + '</th>' + (showRoom ? '<th class="room">' + escapeHtml(L2('Oda', 'Комната')) + '</th>' : '') +
+      smVisItems(sh).map(function (it) { const n = blok === null ? 0 : smCountCol(si, blok, it.col);
         return '<th>' + smHeadHtml(it) + '<small data-col="' + it.col + '">' + (n ? n + ' ' + escapeHtml(t('sm_selected')) : '') + '</small></th>'; }).join('') +
       (OPD ? '<th class="op">' + escapeHtml(L2('Boşluk genişliği (ölçüm), mm', 'Ширина проёма (замер), мм')) + '</th><th class="op">' + escapeHtml(L2('Boşluk yüksekliği (ölçüm), mm', 'Высота проёма (замер), мм')) + '</th>' : '') +
-      '</tr></thead><tbody>';
-    let prevKat = null;
-    cur.rows.forEach(function (row) {
-      h += '<tr' + (' class="' + (row.kat !== prevKat && prevKat !== null ? 'fl-first ' : '') + (row.rev ? 'rev' : '') + '"') + ' data-r="' + row.r + '"><td class="kat" data-r="' + row.r + '">' + escapeHtml(row.kat == null ? '' : row.kat) + '</td>' + (showRoom ? '<td class="room">' + escapeHtml(row.room || '') + '</td>' : '') +
-        smVisItems(sh).map(function (it) { return smCellHtml(si, sh, row, it); }).join('') +
-        (OPD ? (function () { const o = OPD[si + '|' + row.r] || {}; return '<td class="op">' + escapeHtml(o.w || '') + '</td><td class="op">' + escapeHtml(o.h || '') + '</td>'; })() : '') + '</tr>';
-      prevKat = row.kat;
-    });
-    const cx = (sh.cancelled || []).filter(function (x) { return x.blok === cur.blok; });
-    if (cx.length) {
-      const ncol = 1 + (showRoom ? 1 : 0) + smVisItems(sh).length + (OPD ? 2 : 0);
-      h += '<tr class="cx-h"><td colspan="' + ncol + '">' + escapeHtml(L2('İPTAL EDİLENLER', 'ОТМЕНЁННЫЕ')) + ' (' + cx.length + ')</td></tr>';
-      cx.forEach(function (row) {
-        h += '<tr class="cx' + (row.marked ? ' cxm' : '') + '"><td>' + escapeHtml(row.kat == null ? '' : row.kat) + '</td><td colspan="' + (ncol - 1) + '"><s>' + escapeHtml(row.mirka) + '</s> · ' + escapeHtml(L2('İPTAL', 'ОТМЕНА')) +
+      '</tr></thead>';
+  }
+  function smBodyRow(si, sh, row, first, showRoom, OPD) {
+    return '<tr' + (' class="' + (first ? 'fl-first ' : '') + (row.rev ? 'rev' : '') + '"') + ' data-r="' + row.r + '"><td class="kat" data-r="' + row.r + '">' + escapeHtml(row.kat == null ? '' : row.kat) + '</td>' + (showRoom ? '<td class="room">' + escapeHtml(row.room || '') + '</td>' : '') +
+      smVisItems(sh).map(function (it) { return smCellHtml(si, sh, row, it); }).join('') +
+      (OPD ? (function () { const o = OPD[si + '|' + row.r] || {}; return '<td class="op">' + escapeHtml(o.w || '') + '</td><td class="op">' + escapeHtml(o.h || '') + '</td>'; })() : '') + '</tr>';
+  }
+  function smCxRows(cx, ncol, withBlok) {
+    if (!cx.length) return '';
+    return '<tr class="cx-h"><td colspan="' + ncol + '">' + escapeHtml(L2('İPTAL EDİLENLER', 'ОТМЕНЁННЫЕ')) + ' (' + cx.length + ')</td></tr>' +
+      cx.map(function (row) {
+        return '<tr class="cx' + (row.marked ? ' cxm' : '') + '"><td>' + escapeHtml(row.kat == null ? '' : row.kat) + '</td><td colspan="' + (ncol - 1) + '"><s>' + escapeHtml(row.mirka) + '</s>' + (withBlok ? ' · ' + escapeHtml(t('sm_blok') + ' ' + row.blok) : '') + ' · ' + escapeHtml(L2('İPTAL', 'ОТМЕНА')) +
           (row.marked ? ' · ⚠ ' + escapeHtml(L2('montajı yapılmıştı', 'монтаж был сделан')) : '') + (row.rev ? '<br><small>' + escapeHtml(row.rev) + '</small>' : '') + '</td></tr>';
+      }).join('');
+  }
+  function smRenderGrid() {
+    const box = $('sm-scroll'), cur = smCurRows(), OPD = cur ? opGrid() : null, nf = smNfOn(), find = !!smFindN(smFQ);
+    if (!cur) { box.innerHTML = ''; smFindBar(0); return; }
+    box.classList.toggle('hide-kat', !smKatVisible());
+    const roomOf = function (sh) { return !!sh.roomCol && smRoomVisible(); };
+    const ncolOf = function (sh) { return 1 + (roomOf(sh) ? 1 : 0) + smVisItems(sh).length + (OPD ? 2 : 0); };
+    const open = function (sh) { return '<table class="sm-table' + (smVisItems(sh).length + (roomOf(sh) ? 1 : 0) <= 3 ? ' narrow' : '') + '">'; };
+    const none = function (msg) { return '<div class="sm-none">' + escapeHtml(msg) + '</div>'; };
+    const tabs = []; let h = '';
+    if (find) {
+      const f = smFindRows(), openRows = smNfMode() ? f.rows.filter(function (x) { return smRowOpen(x.si, x.sh, x.row); }) : [], all = nf ? openRows : f.rows, list = all.slice(0, SM_FIND_MAX);
+      smFindBar(openRows.length);
+      const cx = nf ? [] : f.cx, last = list[list.length - 1];
+      let pSi = -1, pB = null, pK = null;
+      list.forEach(function (x) {
+        const rm = roomOf(x.sh);
+        if (x.si !== pSi) { h += (pSi >= 0 ? '</tbody></table>' : '') + open(x.sh) + smHeadRow(x.si, x.sh, null, rm, OPD) + '<tbody>'; tabs.push(x.sh); pSi = x.si; pB = null; }
+        if (x.blok !== pB) { h += '<tr class="sm-bh"><td colspan="' + ncolOf(x.sh) + '">' + escapeHtml(t('sm_blok') + ' ' + x.blok + (smSheets.length > 1 ? ' · ' + x.sh.name : '')) + '</td></tr>'; pB = x.blok; pK = x.row.kat; }
+        h += smBodyRow(x.si, x.sh, x.row, x.row.kat !== pK, rm, OPD); pK = x.row.kat;
       });
+      if (!last && cx.length) h += '<table class="sm-table narrow"><tbody>';
+      if (last || cx.length) h += smCxRows(cx, last ? ncolOf(last.sh) : 2, true) + '</tbody></table>';
+      else h += none(nf && f.rows.length ? L2('Bulunanların hepsi takılmış.', 'Всё найденное уже установлено.') : L2('Bulunamadı.', 'Ничего не найдено.'));
+      if (all.length > list.length) h += none(L2('İlk 150 kapı gösterildi, aramayı daraltın.', 'Показаны первые 150 дверей, уточните поиск.'));
+    } else {
+      const sh = cur.sh, si = cur.si, rm = roomOf(sh), openRows = smNfMode() ? cur.rows.filter(function (row) { return smRowOpen(si, sh, row); }) : [], rows = nf ? openRows : cur.rows;
+      smFindBar(openRows.length);
+      if (nf && !rows.length) h = none(L2('Bu blokta hepsi takılmış.', 'В этом блоке всё установлено.'));
+      else {
+        h = open(sh) + smHeadRow(si, sh, cur.blok, rm, OPD) + '<tbody>'; tabs.push(sh);
+        let prevKat = null;
+        rows.forEach(function (row) { h += smBodyRow(si, sh, row, row.kat !== prevKat && prevKat !== null, rm, OPD); prevKat = row.kat; });
+        h += smCxRows(nf ? [] : (sh.cancelled || []).filter(function (x) { return x.blok === cur.blok; }), ncolOf(sh), false) + '</tbody></table>';
+      }
     }
-    $('sm-scroll').classList.toggle('hide-kat', !smKatVisible());
-    $('sm-scroll').innerHTML = h + '</tbody></table>';
-    try { smColW(sh); } catch (e) {}
-    if (smMode === 'teslim' && !$('sm-scroll').querySelector('td.c.avail, td.c.ton, td.c.tdone')) smToast(t('sm_teslim_none'));
+    box.innerHTML = h;
+    try { const tb = box.querySelectorAll('table.sm-table'); tabs.forEach(function (sh, i) { smColW(sh, tb[i]); }); } catch (e) {}
+    if (smMode === 'teslim' && !find && !box.querySelector('td.c.avail, td.c.ton, td.c.tdone')) smToast(t('sm_teslim_none'));
     smRenderLegend();
   }
+  function smFindClear() { clearTimeout(smFQT); smFQ = ''; $('sm-q').value = ''; }
+  $('sm-q').addEventListener('input', function () { clearTimeout(smFQT); smFQT = setTimeout(function () { smFQ = $('sm-q').value; smRenderGrid(); $('sm-scroll').scrollTop = 0; }, 180); });
+  $('sm-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); this.blur(); } });
+  $('sm-nf').addEventListener('click', function () { clearTimeout(smFQT); smFQ = $('sm-q').value; smNF = !smNF; smRenderGrid(); $('sm-scroll').scrollTop = 0; });
 
   // ширина столбцов шахматки мышью/пальцем, как в Excel; запоминается на этом устройстве (проект + лист)
   function smColWKey(sh) { return 'sm_colw|' + (smProj || '') + '|' + sh.name; }
-  function smColW(sh) {
-    const tb = $('sm-scroll').querySelector('table.sm-table'); if (!tb) return;
+  function smColW(sh, tb) {
+    if (!tb) return;
     const ths = Array.from(tb.querySelectorAll('thead th'));
     const keyOf = function (th, i) { const sm = th.querySelector('small[data-col]'); return th.classList.contains('kat') ? 'kat' : th.classList.contains('room') ? 'room' : sm ? 'c' + sm.dataset.col : 'x' + i; };
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(smColWKey(sh)) || '{}') || {}; } catch (e) {}
@@ -2125,7 +2205,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     td.innerHTML = smCellInner(key, x);
     const small = $('sm-scroll').querySelector('th small[data-col="' + x.it.col + '"]');
     const n = smCountCol(x.si, x.row.blok, x.it.col);
-    if (small) small.textContent = n ? n + ' ' + t('sm_selected') : '';
+    if (small && !smFindN(smFQ)) small.textContent = n ? n + ' ' + t('sm_selected') : '';
   }
   function smGroupLines(keys) {
     const groups = {}, order = [];
@@ -2183,7 +2263,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   function smOpenPage() {
     if (!smSheets.length) { smToast(t('sm_nofile_btn')); return; }
     smSnap = { sel: Object.assign({}, smSel), undo: Object.assign({}, smUndo), label: Object.assign({}, smLabel), tes: Object.assign({}, smTes), tundo: Object.assign({}, smTesUndo), sok: Object.assign({}, smSok), sundo: Object.assign({}, smSokUndo), haz: Object.assign({}, smHaz), hundo: Object.assign({}, smHazUndo) };
-    smRenderBlokSelect(); smRenderGrid();
+    smFindClear(); smRenderBlokSelect(); smRenderGrid();
     $('sm-page').classList.add('open'); document.body.style.overflow = 'hidden';
     $('sm-scroll').scrollTop = 0;
   }
@@ -2199,7 +2279,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   $('sm-xls').addEventListener('click', function () { if (!smProj) { smToast(t('sm_nofile_btn')); return; } smExportView(smProj).catch(function (e) { smToast(L2('İndirilemedi: ', 'Ошибка: ') + e.message); }); });
   $('sm-back').addEventListener('click', function () { smClosePage(true); });   // как на карте: отметки остаются (2026-12-22)
   $('sm-ok').addEventListener('click', function () { smClosePage(true); });
-  $('sm-blok').addEventListener('change', function () { smCur = this.value; smRenderGrid(); $('sm-scroll').scrollTop = 0; });
+  $('sm-blok').addEventListener('change', function () { smCur = this.value; smFindClear(); smRenderGrid(); $('sm-scroll').scrollTop = 0; });
   function qtAsk(title, opts) {
     return new Promise(function (res) {
       $('qt-title').textContent = title; const box = $('qt-btns'); box.innerHTML = '';
@@ -2491,6 +2571,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   });
   Object.assign(L2T, {"Telefonun hafızası dolu, rapor KAYDEDİLMEDİ. Uygulamayı kapatmayın: internet gelince tekrar «Gönder»e basın.": ["Telefon xotirasi to‘la, hisobot SAQLANMADI. Ilovani yopmang: internet paydo bo‘lgach, yana «Yuborish»ni bosing.", "Телефондун эс тутуму толгон, отчёт САКТАЛГАН ЖОК. Тиркемени жаппаңыз: интернет чыкканда «Жөнөтүү» баскычын кайра басыңыз.", "Хотираи телефон пур аст, ҳисобот САБТ НАШУД. Барномаро напӯшед: вақте ки интернет пайдо шавад, боз «Фиристодан»-ро пахш кунед."], "Telefonun hafızası dolu: fotoğraflar kaydedilmedi. Uygulamayı kapatmayın, raporu internet varken gönderin.": ["Telefon xotirasi to‘la: suratlar saqlanmadi. Ilovani yopmang, hisobotni internet borligida yuboring.", "Телефондун эс тутуму толгон: сүрөттөр сакталган жок. Тиркемени жаппаңыз, отчётту интернет барда жөнөтүңүз.", "Хотираи телефон пур аст: суратҳо сабт нашуданд. Барномаро напӯшед, ҳисоботро ҳангоми интернет фиристед."], "Gönderilmeyi bekleyen kapı fotoğrafları: ": ["Yuborilishini kutayotgan eshik suratlari: ", "Жөнөтүүнү күткөн эшик сүрөттөрү: ", "Суратҳои дар, ки мунтазири фиристодананд: "], "gönderiliyor…": ["yuborilmoqda…", "жөнөтүлүүдө…", "фиристода мешавад…"], "internet yok, bağlantı gelince gider": ["internet yo‘q, aloqa paydo bo‘lgach o‘zi ketadi", "интернет жок, байланыш чыкканда өзү кетет", "интернет нест, баъди пайдо шудани алоқа худаш меравад"], "sunucu henüz güncellenmedi, yöneticiye söyleyin": ["server hali yangilanmagan, rahbarga ayting", "сервер азырынча жаңырган жок, жетекчиге айтыңыз", "сервер ҳоло нав нашудааст, ба роҳбар гӯед"], "sunucu meşgul, tekrar denenecek": ["server band, yana urinib ko‘riladi", "сервер бош эмес, кайра аракет кылынат", "сервер банд аст, боз кӯшиш мешавад"], "Sunucu kabul etmedi (projeye erişim yok), yöneticiye söyleyin: ": ["Server qabul qilmadi (loyihaga ruxsat yo‘q), rahbarga ayting: ", "Сервер кабыл алган жок (долбоорго уруксат жок), жетекчиге айтыңыз: ", "Сервер қабул накард (дастрасӣ ба лоиҳа нест), ба роҳбар гӯед: "], "Fotoğraf telefonda bulunamadı, tekrar çekin:": ["Surat telefonda topilmadi, qayta oling:", "Сүрөт телефондон табылган жок, кайра тартыңыз:", "Сурат дар телефон ёфт нашуд, аз нав гиред:"], "Şimdi gönder": ["Hozir yuborish", "Азыр жөнөтүү", "Ҳозир фиристодан"], "Bu arada yeni işaretler geldi: uyarıları tekrar kontrol edin.": ["Shu orada yangi belgilar keldi: ogohlantirishlarni yana tekshiring.", "Бул арада жаңы белгилер келди: эскертүүлөрдү кайра текшериңиз.", "Дар ин муддат қайдҳои нав омаданд: огоҳиҳоро боз санҷед."], "Liste değiştirilmedi.": ["Ro‘yxat o‘zgartirilmadi.", "Тизме өзгөртүлгөн жок.", "Феҳрист тағйир дода нашуд."], "yeni listede kapısı bulunamayan işaret: ": ["yangi ro‘yxatda eshigi topilmagan belgilar: ", "жаңы тизмеде эшиги табылбаган белгилер: ", "қайдҳое, ки дари онҳо дар феҳристи нав ёфт нашуд: "], "bağlantı yok": ["aloqa yo‘q", "байланыш жок", "алоқа нест"], "sunucu yanıt vermiyor": ["server javob bermayapti", "сервер жооп берген жок", "сервер ҷавоб намедиҳад"]});
   Object.assign(L2T, {"Sunucu kabul etmedi: bu projeye erişiminiz yok. Rapor telefonda saklandı, yöneticiye söyleyin.": ["Server qabul qilmadi: bu loyihaga ruxsatingiz yo‘q. Hisobot telefonda saqlandi, rahbarga ayting.", "Сервер кабыл алган жок: бул долбоорго уруксатыңыз жок. Отчёт телефондо сакталды, жетекчиге айтыңыз.", "Сервер қабул накард: шумо ба ин лоиҳа дастрасӣ надоред. Ҳисобот дар телефон сабт шуд, ба роҳбар гӯед."], "Sunucu meşgul. Rapor telefonda saklandı ve kendiliğinden gönderilecek.": ["Server band. Hisobot telefonda saqlandi va o‘zi yuboriladi.", "Сервер бош эмес. Отчёт телефондо сакталды, өзү жөнөтүлөт.", "Сервер банд аст. Ҳисобот дар телефон сабт шуд ва худаш фиристода мешавад."], "Sunucu meşgul, tekrar denenecek: ": ["Server band, yana urinib ko‘riladi: ", "Сервер бош эмес, кайра аракет кылынат: ", "Сервер банд аст, боз кӯшиш мешавад: "], "Başka çalışanın raporu, o giriş yapınca gider: ": ["Boshqa xodimning hisoboti, u kirgach yuboriladi: ", "Башка кызматкердин отчёту, ал киргенде кетет: ", "Ҳисоботи корманди дигар, баъди вуруди ӯ меравад: "], "Başka çalışanın fotoğrafları, o giriş yapınca gider: ": ["Boshqa xodimning suratlari, u kirgach yuboriladi: ", "Башка кызматкердин сүрөттөрү, ал киргенде кетет: ", "Суратҳои корманди дигар, баъди вуруди ӯ мераванд: "], "Çok fazla hatalı deneme. 6 saat sonra tekrar deneyin veya yöneticiye söyleyin.": ["Noto‘g‘ri urinishlar juda ko‘p. 6 soatdan keyin urinib ko‘ring yoki rahbarga ayting.", "Туура эмес аракеттер өтө көп. 6 сааттан кийин аракет кылыңыз же жетекчиге айтыңыз.", "Кӯшишҳои нодуруст хеле зиёд. Баъд аз 6 соат кӯшиш кунед ё ба роҳбар гӯед."], "bekleyen kapı fotoğrafı: ": ["yuborilishini kutayotgan eshik suratlari: ", "жөнөтүүнү күткөн эшик сүрөттөрү: ", "суратҳои дар, ки мунтазири фиристодананд: "], "hatalı PIN denemesi: ": ["noto‘g‘ri PIN urinishlari: ", "туура эмес PIN аракеттери: ", "кӯшишҳои PIN-и нодуруст: "]});
+  Object.assign(L2T, {"Kapı veya №": ["Eshik yoki №", "Эшик же №", "Дар ё №"], "Takılmadı": ["O‘rnatilmagan", "Орнотулган эмес", "Насб нашуда"], "Bulunamadı.": ["Hech narsa topilmadi.", "Эч нерсе табылган жок.", "Чизе ёфт нашуд."], "Bulunanların hepsi takılmış.": ["Topilganlarning hammasi o‘rnatilgan.", "Табылгандардын баары орнотулган.", "Ҳамаи ёфтшуда насб шудааст."], "Bu blokta hepsi takılmış.": ["Bu blokda hammasi o‘rnatilgan.", "Бул блокто баары орнотулган.", "Дар ин блок ҳама насб шудааст."], "İlk 150 kapı gösterildi, aramayı daraltın.": ["Dastlabki 150 ta eshik ko‘rsatildi, qidiruvni aniqlashtiring.", "Алгачкы 150 эшик көрсөтүлдү, издөөнү тактаңыз.", "150 дари аввал нишон дода шуд, ҷустуҷӯро дақиқ кунед."]});
   function L2(tr, ru) {
     if (lang === 'tr') return tr; if (lang === 'ru') return ru;
     const x = L2T[tr]; const i = { uz: 0, ky: 1, tg: 2 }[lang];
