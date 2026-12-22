@@ -3031,6 +3031,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     smCur = '0|' + smSheets[0].blocks[0];
     $('sm-file-name').textContent = (note ? note + ' | ' : '') + proj + ' — ' + smSheets.map(function (sh) { return sh.name + ': ' + sh.rows.length; }).join(' · ');
     $('sm-open-btn').disabled = false;
+    try { mfRekey(proj); } catch (e) {}
     smRenderSum();
     try { drOnActivate(proj); } catch (e) {}
     return true;
@@ -4471,7 +4472,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     };
   })();
   let MF_ST = {}, MF_Q = [], MF_SRV = {};        // MF_ST: до отчёта (ключ «проект#ячейка»), MF_Q: ждут отправки, MF_SRV: с сервера по проекту
-  MFDB.all('s').then(function (L) { L.forEach(function (e) { if (!MF_ST[e.k]) MF_ST[e.k] = e.v; }); });
+  MFDB.all('s').then(function (L) { L.forEach(function (e) { if (!MF_ST[e.k] && !Object.keys(MF_ST).some(function (q) { return MF_ST[q].id === e.v.id; })) MF_ST[e.k] = e.v; }); if (smProj) mfRekey(smProj); });
   MFDB.all('q').then(function (L) { L.forEach(function (e) { if (!MF_Q.some(function (x) { return x.id === e.v.id; })) MF_Q.push(e.v); }); mfBar(); });
   const MF_MEM = {};   // фото, которым не хватило памяти телефона: живут до закрытия приложения
   async function mfPutPhoto(key, du) {
@@ -4484,7 +4485,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   function mfDM(ymd) { const p = String(ymd || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; }
   function mfFreeUntil() { try { return String(pInfo(reporter).nophoto || ''); } catch (e) { return ''; } }
   function mfFree() { const d = mfFreeUntil(); return !!d && d >= localToday(); }
-  function mfStSave(sk) { const s = MF_ST[sk]; if (!s) return; MFDB.put('s', sk, { id: s.id, t: s.t, label: s.label, why: s.why || '', p1: !!s.p1, p2: !!s.p2 }); }
+  function mfStSave(sk) { const s = MF_ST[sk]; if (!s) return; MFDB.put('s', sk, { id: s.id, t: s.t, label: s.label, why: s.why || '', p1: !!s.p1, p2: !!s.p2, d: s.d || null }); }
   function mfDrop(sk) { const s = MF_ST[sk]; if (!s) return; delete MF_ST[sk]; delete MF_MEM['mf1:' + s.id]; delete MF_MEM['mf2:' + s.id]; MFDB.del('s', sk); MFDB.del('p', 'mf1:' + s.id); MFDB.del('p', 'mf2:' + s.id); }
   async function mfCompress(file) {
     const url = URL.createObjectURL(file);
@@ -4540,7 +4541,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     if (MF_ST[sk]) { MF_ST[sk].label = res.val; mfStSave(sk); return res; }   // номер поправили — фото уже есть
     const ph = await mfAsk(smDesc(x.sh, x.row) + ' · № ' + res.val);
     if (!ph) return null;
-    const s = { id: mfId(), t: Date.now(), label: res.val, why: ph.why || '', p1: !!ph.p1, p2: !!ph.p2 };
+    const s = { id: mfId(), t: Date.now(), label: res.val, why: ph.why || '', p1: !!ph.p1, p2: !!ph.p2, d: { sh: x.sh.name, b: x.row.blok, m: x.row.mirka, o: smOcc(x.sh, x.row) } };
     MF_ST[sk] = s; mfStSave(sk);
     let ok = true;
     if (ph.p1) ok = await mfPutPhoto('mf1:' + s.id, ph.p1) && ok;
@@ -4561,6 +4562,35 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     try { mfCommit(sm, data); } catch (e) {}
     return _smApplyMF(sm, data);
   };
+  // ── Чья фотография (2026-12-22): дверь ищем по шильдику, блоку и марке — номер строки меняется при обновлении списка ──
+  function mfN(v) { const x = String(v == null ? '' : v).toUpperCase().replace(/\s+/g, ''); return /^\d+([.,]\d+)?$/.test(x) ? String(Number(x.replace(',', '.'))) : x; }   // Таблица превращает «007» в 7
+  function mfRowOf(x, sh) {
+    const R = sh.allRows || sh.rows, off = /монтаж отменён/.test(x.st || ''), lb = mfN(x.sildik), lab = function (r) { return mfN(smExistingLabel(sh, r)); };
+    const pick = function (c) { return c.find(function (r) { return r.r === Number(x.satir); }) || (c.length === 1 ? c[0] : null); };
+    const same = x.marka == null ? [] : R.filter(function (r) { return mfN(r.blok) === mfN(x.blok) && mfN(r.mirka) === mfN(x.marka); });
+    const byL = lb ? R.filter(function (r) { return lab(r) === lb; }) : [];
+    if (same.length) {
+      const c = same.filter(function (r) { return byL.indexOf(r) >= 0; }); if (c.length) return pick(c);
+      if (same.length === 1) return same[0];
+      return pick(same.filter(function (r) { return !lab(r); }));      // отметка ещё не дошла до шахматки или монтаж отменён
+    }
+    return off ? null : pick(byL);                                       // марку в списке переименовали, или сервер старый и марку не прислал
+  }
+  function mfSheetOf(x) { return smSheets.find(function (sh) { return sh.name === x.sayfa; }) || (smSheets.length === 1 ? smSheets[0] : null); }
+  // фото, снятые до отправки отчёта: список обновился — переносим на новую строку той же двери
+  function mfRekey(proj) {
+    const pre = proj + '#', mv = [];
+    Object.keys(MF_ST).forEach(function (sk) {
+      const s = MF_ST[sk]; if (sk.indexOf(pre) !== 0 || !s.d) return;
+      const si = smSheets.findIndex(function (sh) { return sh.name === s.d.sh; }), sh = smSheets[si]; let row = null, n = 0;
+      if (sh) row = (sh.allRows || sh.rows).find(function (r) { return r.blok === s.d.b && r.mirka === s.d.m && ++n === s.d.o; });
+      const it = sh && sh.items.find(function (i) { return i.door; });
+      if (!row || !it) { s.lost = 1; return; }                           // двери сейчас нет в списке — фото не удаляем
+      delete s.lost; const nk = pre + smKey(si, row.r, it.col); if (nk !== sk) mv.push([sk, nk, s]);
+    });
+    mv.forEach(function (m) { delete MF_ST[m[0]]; MFDB.del('s', m[0]); });
+    mv.forEach(function (m) { MF_ST[m[1]] = m[2]; mfStSave(m[1]); });
+  }
   function mfCommit(sm, data) {
     const pre = smProj + '#', used = {};
     (sm.add || []).forEach(function (x) {
@@ -4570,7 +4600,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
         sildik: _smPublicMF(x).sildik || s.label, t: s.t, tarih: data.tarih, rid: data.rapor_id, why: s.why || '', p1: s.p1, p2: s.p2, who: reporter };
       used[sk] = 1; MF_Q.push(rec); MFDB.put('q', rec.id, rec); delete MF_ST[sk]; MFDB.del('s', sk);
     });
-    Object.keys(MF_ST).forEach(function (sk) { if (sk.indexOf(pre) === 0 && !used[sk]) mfDrop(sk); });
+    Object.keys(MF_ST).forEach(function (sk) { if (sk.indexOf(pre) === 0 && !used[sk] && !MF_ST[sk].lost) mfDrop(sk); });
     mfBar(); setTimeout(mfFlush, 1500);
   }
   let mfBusy = false, mfNet = '';
@@ -4638,18 +4668,20 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const buf = await wb.xlsx.writeBuffer();
     try {
       const L = await mfServer(k, true); if (!L || !L.length) return buf;
-      const by = {}; L.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); }).forEach(function (x) { if (x.k === k && !/монтаж отменён/.test(x.st)) by[x.sayfa + '|' + x.satir] = x; });
-      if (!Object.keys(by).length) return buf;
+      const LL = L.filter(function (x) { return x.k === k && !/монтаж отменён/.test(x.st); }).sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+      if (!LL.length) return buf;
       const wb2 = new ExcelJS.Workbook(); await wb2.xlsx.load(buf);
-      smParse(wb2).forEach(function (sh) {
-        if (!Object.keys(by).some(function (key) { return key.indexOf(sh.name + '|') === 0; })) return;
+      const S2 = smParse(wb2);
+      S2.forEach(function (sh) {
+        const by = {}; LL.forEach(function (x) { if (x.sayfa !== sh.name && S2.length > 1) return; const r = mfRowOf(x, sh); if (r) by[r.r] = x; });
+        if (!Object.keys(by).length) return;
         const ws = sh.ws, hr = ws.getRow(sh.hr); let c1 = 0, c2 = 0, last = 0;
         hr.eachCell({ includeEmpty: false }, function (c, col) { const v = smTxt(smVal(c)); last = Math.max(last, col); if (v === MF_H1) c1 = col; if (v === MF_H2) c2 = col; });
         const st = smClone(hr.getCell(sh.cM).style);
         if (!c1) { c1 = ++last; hr.getCell(c1).value = MF_H1; hr.getCell(c1).style = st; ws.getColumn(c1).width = 15; }
         if (!c2) { c2 = ++last; hr.getCell(c2).value = MF_H2; hr.getCell(c2).style = smClone(st); ws.getColumn(c2).width = 15; }
         (sh.allRows || sh.rows).forEach(function (row) {
-          const x = by[sh.name + '|' + row.r], rr = ws.getRow(row.r); if (!x) return;
+          const x = by[row.r], rr = ws.getRow(row.r); if (!x) return;
           const lk = function (u, tx) { return u ? { text: tx, hyperlink: u } : (x.st && x.st !== 'ok' ? 'без фото' : null); };
           rr.getCell(c1).value = lk(x.u1, 'Фото 1'); rr.getCell(c2).value = lk(x.u2, 'Фото 2');
           [c1, c2].forEach(function (c) { if (rr.getCell(c).value && rr.getCell(c).value.hyperlink) rr.getCell(c).font = { color: { argb: 'FF2D6CDF' }, underline: true }; });
@@ -4996,12 +5028,12 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   // записи фото для двери карты: на устройстве (до отчёта и в очереди) + с сервера
   ICONMAP.mountPhotos = async function (id) {
     const l = mpLinkOf(id); if (!l || !smSheets[l.si]) return [];
-    const shn = smSheets[l.si].name, r = l.row.r, out = [], seen = {};
-    Object.keys(MF_ST).forEach(function (sk) { const p = sk.split('#'), kk = (p[1] || '').split('|'); if (p[0] !== smProj || Number(kk[0]) !== l.si || Number(kk[1]) !== r) return;
+    const sh = smSheets[l.si], r = l.row.r, out = [], seen = {}, mine = function (x) { if (x.k !== smProj || seen[x.id] || mfSheetOf(x) !== sh) return false; const w = mfRowOf(x, sh); return !!w && w.r === r; };
+    Object.keys(MF_ST).forEach(function (sk) { const p = sk.split('#'), kk = (p[1] || '').split('|'); if (p[0] !== smProj || Number(kk[0]) !== l.si || Number(kk[1]) !== r || MF_ST[sk].lost) return;
       const s = MF_ST[sk]; seen[s.id] = 1; out.push({ id: s.id, label: s.label, who: reporter, t: s.t, why: s.why, p1: s.p1, p2: s.p2, pend: 1 }); });
-    MF_Q.forEach(function (x) { if (x.k !== smProj || x.sayfa !== shn || Number(x.satir) !== r || seen[x.id]) return; seen[x.id] = 1; out.push({ id: x.id, label: x.sildik, who: x.who, t: x.t, why: x.why, p1: x.p1, p2: x.p2, pend: 1 }); });
+    MF_Q.forEach(function (x) { if (!mine(x)) return; seen[x.id] = 1; out.push({ id: x.id, label: x.sildik, who: x.who, t: x.t, why: x.why, p1: x.p1, p2: x.p2, pend: 1 }); });
     const L = await mfServer(smProj, false) || [];
-    L.forEach(function (x) { if (x.k !== smProj || x.sayfa !== shn || Number(x.satir) !== r || seen[x.id]) return; seen[x.id] = 1; out.push({ id: x.id, label: x.sildik, who: x.who, t: x.t, st: x.st === 'ok' ? '' : x.st, p1: x.p1, p2: x.p2 }); });
+    L.forEach(function (x) { if (!mine(x)) return; seen[x.id] = 1; out.push({ id: x.id, label: x.sildik, who: x.who, t: x.t, st: x.st === 'ok' ? '' : x.st, p1: x.p1, p2: x.p2 }); });
     return out.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
   };
   ICONMAP.mfPhoto = async function (key) {
