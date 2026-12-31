@@ -363,6 +363,20 @@
   .pg-c .a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .pg-c .a button{font:inherit;font-size:13px;padding:8px 12px;border:1px solid #b8c0c9;border-radius:8px;background:#fff;color:#000;cursor:pointer}
   .pg-c img{display:block;max-width:100%;max-height:60vh;border-radius:8px;margin-top:8px}
+  .ph-q{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #b8c0c9;border-radius:8px;background:#fff;color:#000;margin-bottom:6px}
+  .ph-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+  .ph-t{font:inherit;padding:0;border:1px solid #d5dbe3;border-radius:10px;background:#fff;color:#000;overflow:hidden;text-align:left;cursor:pointer;display:flex;flex-direction:column;min-width:0}
+  .ph-t .i{aspect-ratio:1;background:#e3e8ef;display:flex;align-items:center;justify-content:center;font-size:12px;color:#44546a;text-align:center;overflow:hidden}
+  .ph-t .i img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph-t .c{padding:6px 7px;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+  .ph-t .c b{display:block;font-size:13px}
+  .ph-v{background:#fff;border:1px solid #d5dbe3;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+  .ph-v .i{min-height:180px;display:flex;align-items:center;justify-content:center;background:#e3e8ef;border-radius:8px;margin-bottom:8px;color:#44546a}
+  .ph-v .i img{display:block;max-width:100%;max-height:48vh;border-radius:8px}
+  .ph-v .a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .ph-v .a button,.ph-v .a a,.ph-more{font:inherit;font-size:14px;padding:9px 12px;border:1px solid #b8c0c9;border-radius:8px;background:#fff;color:#000;text-decoration:none;cursor:pointer}
+  .ph-v .a button:disabled{opacity:.4}
+  .ph-more{display:block;width:100%;margin-top:10px}
   .sv-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
   .sv-top b{font-size:16px}
   .sv-bar{height:8px;border-radius:4px;background:#e3e8ef;overflow:hidden;margin:7px 0 8px}
@@ -2600,6 +2614,8 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   Object.assign(L2T, {"Tarih": ["Sana", "Күнү", "Сана"], "Raporu giren": ["Kim topshirdi", "Ким тапшырды", "Кӣ супурд"], "Tanım": ["Tavsif", "Сүрөттөмө", "Тавсиф"], "Yapılan işler": ["Ishlar", "Иштер", "Корҳо"], "Kişi": ["Odam", "Адам", "Одам"], "Açıklama": ["Izoh", "Эскертүү", "Эзоҳ"], "Yorum": ["Izoh", "Комментарий", "Шарҳ"], "MONTAJCI YORUMLARI": ["MONTAJCHILAR IZOHLARI", "МОНТАЖЧЫЛАРДЫН КОММЕНТАРИЙЛЕРИ", "ШАРҲҲОИ НАСБКУНАНДАГОН"], "Yorum yok.": ["Izoh yo‘q.", "Комментарий жок.", "Шарҳ нест."], "Yorumlar": ["Izohlar", "Комментарийлер", "Шарҳҳо"], "Hepsini göster": ["Hammasini ko‘rsatish", "Баарын көрсөтүү", "Ҳамаро нишон додан"]});
   Object.assign(L2T, {"Kusurlar": ["Nuqsonlar", "Кемчиликтер", "Нуқсонҳо"], "Proje kusurları": ["Loyiha nuqsonlari", "Долбоордун кемчиликтери", "Нуқсонҳои лоиҳа"], "Markasız": ["Markasiz", "Маркасыз", "Бе марка"], "Açık": ["Ochiq", "Ачык", "Кушода"], "Giderildi": ["Bartaraf etildi", "Оңдолду", "Бартараф шуд"], "Silme istekleri": ["O‘chirish so‘rovlari", "Өчүрүү сурамдары", "Дархостҳои нест кардан"], "Silme isteği": ["O‘chirish so‘rovi", "Өчүрүү сурамы", "Дархости нест кардан"], "Kapı haritada bulunamadı": ["Eshik xaritada topilmadi", "Эшик картада табылган жок", "Дар дар харита ёфт нашуд"], "Telefondaki kayıtlar gösteriliyor, liste eksik olabilir.": ["Telefondagi yozuvlar ko‘rsatilgan, ro‘yxat to‘liq bo‘lmasligi mumkin.", "Телефондогу жазуулар көрсөтүлдү, тизме толук эмес болушу мүмкүн.", "Сабтҳои телефон нишон дода шуд, рӯйхат метавонад нопурра бошад."], "yorum yok": ["izohsiz", "комментарийсиз", "бе шарҳ"], "açık gün: ": ["ochiq kunlar: ", "ачык күндөр: ", "рӯзҳои кушода: "], "Henüz gönderilmedi: haritayı internet varken açın.": ["Hali yuborilmagan: internet borida xaritani oching.", "Азырынча жөнөтүлгөн жок: интернет барда картаны ачыңыз.", "Ҳоло фиристода нашудааст: харитаро бо интернет кушоед."], "Fotoğraf": ["Surat", "Сүрөт", "Сурат"], "Giderme fotoğrafı": ["Tuzatilgandan keyingi surat", "Оңдолгондон кийинки сүрөт", "Сурати баъди ислоҳ"], "Haritada göster": ["Xaritada ko‘rsatish", "Картадан көрсөтүү", "Дар харита нишон додан"], "Açık kusur yok.": ["Ochiq nuqson yo‘q.", "Ачык кемчилик жок.", "Нуқсони кушода нест."], "Kayıt yok.": ["Yozuv yo‘q.", "Жазуу жок.", "Сабт нест."], "Fotoğraf yüklenemedi.": ["Surat yuklanmadi.", "Сүрөт жүктөлгөн жок.", "Сурат бор нашуд."], "sayılıyor…": ["hisoblanmoqda…", "эсептелүүдө…", "ҳисоб мешавад…"], "Tüm projeler": ["Barcha loyihalar", "Бардык долбоорлор", "Ҳамаи лоиҳаҳо"], "Şahmat yok": ["Shaxmatka yo‘q", "Шахматка жок", "Шахматка нест"], "/": ["/", "/", "/"], "Takılan kapı": ["O‘rnatilgan eshiklar", "Орнотулган эшиктер", "Дарҳои насбшуда"], "Takılan aksesuar": ["O‘rnatilgan furnitura", "Орнотулган фурнитура", "Фурнитураи насбшуда"], "Teslim edilen kapı": ["Topshirilgan eshiklar", "Тапшырылган эшиктер", "Дарҳои супурдашуда"], "Telefona yüklenmemiş, toplamda yok: ": ["Telefonga yuklanmagan, jamiga kirmagan: ", "Телефонго жүктөлгөн эмес, суммага кирген жок: ", "Ба телефон бор нашудааст, ба ҷамъ дохил нест: "], "Açık kusur": ["Ochiq nuqsonlar", "Ачык кемчиликтер", "Нуқсонҳои кушода"], "Son rapor": ["Oxirgi hisobot", "Акыркы отчёт", "Ҳисоботи охирин"], "Projeyi aç": ["Loyihani ochish", "Долбоорду ачуу", "Кушодани лоиҳа"], "Proje yok.": ["Loyiha yo‘q.", "Долбоор жок.", "Лоиҳа нест."], "Proje listede yok.": ["Loyiha ro‘yxatda yo‘q.", "Долбоор тизмеде жок.", "Лоиҳа дар рӯйхат нест."], "Özet": ["Umumiy hisobot", "Жыйынтык", "Ҷамъбаст"]});
   Object.assign(L2T, { 'SÖK-TAK': ['YECHIB-O‘RNATISH', 'ЧЕЧИП-ОРНОТУУ', 'КУШОДАН-НАСБ'], 'HAZIR DEĞİL': ['TAYYOR EMAS', 'ДАЯР ЭМЕС', 'ТАЙЁР НЕСТ'] });
+  Object.assign(L2T, { 'Hem genel hem alt proje şahmatında olan, bir kez sayılan kapı: ': ['Umumiy va kichik loyiha shaxmatkasida ham bor, bir marta hisoblangan eshiklar: ', 'Жалпы жана чакан долбоордун шахматкасында тең бар, бир жолу эсептелген эшиктер: ', 'Ҳам дар шахматкаи умумӣ ва ҳам дар зерлоиҳа ҳаст, як бор ҳисоб шуд: '] });
+  Object.assign(L2T, {"Fotoğraflar": ["Suratlar", "Сүрөттөр", "Суратҳо"], "Proje fotoğrafları": ["Loyiha suratlari", "Долбоордун сүрөттөрү", "Суратҳои лоиҳа"], "Fotoğraf yok.": ["Surat yo‘q.", "Сүрөт жок.", "Сурат нест."], "Kusur": ["Nuqson", "Кемчилик", "Нуқсон"], "Hepsi": ["Hammasi", "Баары", "Ҳама"], "Kapı, №, kişi, yorum": ["Eshik, №, kim, izoh", "Эшик, №, ким, комментарий", "Дар, №, кӣ, шарҳ"], "Yüklenemedi": ["Yuklanmadi", "Жүктөлгөн жок", "Бор нашуд"], "Daha fazla göster": ["Yana ko‘rsatish", "Дагы көрсөтүү", "Боз нишон додан"], "Yer": ["Joy", "Жери", "Ҷой"], "Kim": ["Kim", "Ким", "Кӣ"], "Disk’te aç": ["Diskda ochish", "Дисктен ачуу", "Дар Диск кушодан"]});
   function L2(tr, ru) {
     if (lang === 'tr') return tr; if (lang === 'ru') return ru;
     const x = L2T[tr]; const i = { uz: 0, ky: 1, tg: 2 }[lang];
@@ -5585,21 +5601,145 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     $('mp-open-btn').after(b); b.addEventListener('click', function () { const m = mpMain(); if (m) dfOpen(m); });
     const _mb = mpBtn; mpBtn = function () { const r = _mb.apply(this, arguments), o = $('mp-open-btn'); if (o.nextElementSibling !== b) o.after(b); b.style.display = o.style.display; $('df-btn-t').textContent = L2('Proje kusurları', 'Дефекты проекта'); return r; }; }
 
+  // ── «Фото проекта» (2026-12-31, руководитель): фото монтажа, дефектов и устранения; скрипт сервера не менялся ──
+  const PH_N = 60;
+  let phSt = { main: '', tab: 'all', q: '', n: 0, max: PH_N };
+  const phKeep = new Map();   // последние большие фото, чтобы листать без повторной загрузки
+  async function phFull(main, key, isMf) {   // большое фото: из телефона, иначе с сервера
+    const id = main + '|' + key; if (phKeep.has(id)) return phKeep.get(id);
+    let src = isMf ? await mfGetPhoto(key) : (dfPh[id] || await dfPhotoDb(key));
+    if (!src) try { const j = await api(null, 'a=mk_photo&k=' + encodeURIComponent(main) + '&id=' + encodeURIComponent(key) + '&token=' + encodeURIComponent(pin)); if (j && j.ok) src = 'data:' + (j.mime || 'image/jpeg') + ';base64,' + j.data; } catch (e) {}
+    if (src) { phKeep.set(id, src); if (phKeep.size > 12) phKeep.delete(phKeep.keys().next().value); }
+    return src || null;
+  }
+  async function phThumb(main, x) {   // маленькая копия хранится в телефоне: повторно открывается сразу и без трафика
+    const tk = 'th:' + main + ':' + x.key, was = await MFDB.get('p', tk); if (was) return was;
+    const src = await phFull(main, x.key, x.mf); if (!src) return null;
+    try {
+      const im = await new Promise(function (res, rej) { const i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; });
+      const k = Math.min(1, 320 / Math.min(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const du = c.toDataURL('image/jpeg', 0.72); MFDB.put('p', tk, du); return du;
+    } catch (e) { return null; }
+  }
+  function phItems(mf, df, doors) {
+    const out = [];
+    mf.forEach(function (x) {
+      const nm = (x.marka || L2('Markasız', 'Без марки')) + (x.sildik ? ' · № ' + x.sildik : '');
+      [1, 2].forEach(function (n) { if (x['p' + n]) out.push({ kind: 'mf', mf: true, key: 'mf' + n + ':' + x.id, t: x.t || 0, nm: nm, sub: x.k, place: x.blok || '', side: n, who: x.who, st: x.st === 'ok' ? '' : String(x.st || '').replace(/^ok · /, ''), url: x['u' + n] || '' }); });
+    });
+    df.forEach(function (x) {
+      const d = doors[x.door], b = { nm: d ? d.nm : String(x.door || ''), sub: '', place: d ? d.g + (d.rooms ? ' · ' + d.rooms : '') : L2('Kapı haritada bulunamadı', 'Двери нет на карте'), cm: x.comment || '', door: d ? x.door : '' };
+      out.push(Object.assign({ kind: 'df', key: x.id, t: x.t || 0, who: x.who, done: !!x.resolved }, b));
+      if (x.resolved && x.fix && x.fix.ph) out.push(Object.assign({ kind: 'fix', key: 'fix:' + x.id, t: x.fix.t || 0, who: x.fix.who }, b));
+    });
+    return out.sort(function (a, b) { return b.t - a.t || (a.key < b.key ? -1 : 1); });
+  }
+  async function phOpen(main) {
+    if (!mpIsMgr()) return;
+    const n = phSt.n + 1; phSt = phSt.main === main ? Object.assign(phSt, { n: n }) : { main: main, tab: 'all', q: '', n: n, max: PH_N };
+    const box = pgOpen('ph-page', L2('Fotoğraflar', 'Фото') + ' — ' + main, function () { phOpen(main); });
+    box.innerHTML = '<div class="pg-note">' + escapeHtml(L2('Yükleniyor…', 'Загрузка…')) + '</div>';
+    const t0 = Date.now(), r = await Promise.all([mfServer(main, true), dfFetch(main), mpMeta()[main] ? mpData(main).catch(function () { return null; }) : null]);
+    if (phSt.n !== n || !box.isConnected) return;
+    const mfOk = !!(MF_SRV[main] && MF_SRV[main].t >= t0);
+    let doors = {}; try { if (r[2]) doors = dfDoors(r[2], Object.assign({}, dfMem[main] && dfMem[main].marks, smJ('icon-map-' + main + '-marks', {}))); } catch (e) {}
+    phDraw(box, main, phItems(r[0] || [], dfMerge(main, dfMem[main] && dfMem[main].list), doors), mfOk && r[1]);
+  }
+  function phKind(x) { return x.kind === 'mf' ? L2('Montaj', 'Монтаж') + ' · ' + L2('Taraf', 'Сторона').toLowerCase() + ' ' + x.side : x.kind === 'fix' ? L2('Giderildi', 'Устранён') : L2('Kusur', 'Дефект'); }
+  function phDraw(box, main, all, ok) {
+    const none = '<div class="pg-note">' + escapeHtml(L2('Fotoğraf yok.', 'Фото нет.')) + '</div>';
+    box.innerHTML = (ok ? '' : '<div class="pg-note"><b>' + escapeHtml(L2('Sunucuya bağlanılamadı.', 'Нет связи с сервером.')) + '</b> ' + escapeHtml(L2('Telefondaki kayıtlar gösteriliyor, liste eksik olabilir.', 'Показаны записи из телефона, список может быть неполным.')) + '</div>') +
+      '<div class="pg-tabs"></div><input class="ph-q" type="search" autocomplete="off"><div class="ph-l"></div>';
+    const q = box.querySelector('.ph-q'), tb = box.querySelector('.pg-tabs'), lst = box.querySelector('.ph-l');
+    q.placeholder = L2('Kapı, №, kişi, yorum', 'Дверь, №, кто, комментарий'); q.setAttribute('aria-label', q.placeholder); q.value = phSt.q;
+    let L = [], wait = [], busy = 0, seen = null;
+    const next = function () {
+      while (busy < 3 && wait.length) (function (el) {
+        const x = L[Number(el.dataset.i)], i = el.querySelector('.i'); if (!el.isConnected || !x) return; busy++;
+        phThumb(main, x).catch(function () { return null; }).then(function (src) {
+          busy--; if (box.isConnected) { if (src) { const im = document.createElement('img'); im.alt = x.nm; im.src = src; i.textContent = ''; i.appendChild(im); } else i.textContent = L2('Yüklenemedi', 'Не загрузилось'); next(); }
+        });
+      })(wait.shift());
+    };
+    const list = function () {
+      const w = phSt.q.toLowerCase().split(/\s+/).filter(Boolean);
+      const F = all.filter(function (x) { const h = [x.nm, x.sub, x.place, x.cm || '', reporterLabel(x.who || ''), x.who || '', pgDay(x.t)].join(' ').toLowerCase(); return w.every(function (y) { return h.indexOf(y) >= 0; }); });
+      const T = [['all', L2('Hepsi', 'Все')], ['mf', L2('Montaj', 'Монтаж')], ['df', L2('Kusurlar', 'Дефекты')], ['fix', L2('Giderildi', 'Устранённые')]];
+      tb.innerHTML = T.map(function (y) { return '<button type="button" data-tab="' + y[0] + '"' + (phSt.tab === y[0] ? ' class="on"' : '') + '>' + escapeHtml(y[1]) + ': ' + (y[0] === 'all' ? F.length : F.filter(function (x) { return x.kind === y[0]; }).length) + '</button>'; }).join('');
+      L = phSt.tab === 'all' ? F : F.filter(function (x) { return x.kind === phSt.tab; });
+      const S = L.slice(0, phSt.max); let h = '', g = null;
+      S.forEach(function (x, i) {
+        const d = pgDay(x.t) || '—'; if (d !== g) { h += (g === null ? '' : '</div>') + '<div class="pg-g">' + escapeHtml(d) + '</div><div class="ph-g">'; g = d; }
+        h += '<button type="button" class="ph-t" data-i="' + i + '"><span class="i">…</span><span class="c"><b>' + escapeHtml(x.nm) + '</b>' + escapeHtml(phKind(x)) + '</span></button>';
+      });
+      lst.innerHTML = S.length ? h + '</div>' + (S.length < L.length ? '<button type="button" class="ph-more">' + escapeHtml(L2('Daha fazla göster', 'Показать ещё')) + ' (' + (L.length - S.length) + ')</button>' : '') : none;
+      if (seen) seen.disconnect(); wait = [];
+      seen = new IntersectionObserver(function (E) { E.forEach(function (e) { if (e.isIntersecting) { seen.unobserve(e.target); wait.push(e.target); } }); next(); }, { root: box.closest('.pg-b'), rootMargin: '200px' });
+      lst.querySelectorAll('.ph-t').forEach(function (e) { seen.observe(e); });
+    };
+    let tm = null;
+    q.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { phSt.q = q.value; phSt.max = PH_N; list(); }, 250); });
+    box.onclick = function (e) {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.tab) { phSt.tab = b.dataset.tab; phSt.max = PH_N; list(); }
+      else if (b.classList.contains('ph-more')) { phSt.max += PH_N; list(); }
+      else if (b.dataset.i) phView(main, L, Number(b.dataset.i));
+    };
+    list();
+  }
+  async function phView(main, L, i) {
+    const x = L[i], box = pgOpen('ph-one', x.nm, function () { phKeep.delete(main + '|' + x.key); phView(main, L, i); });
+    const row = function (a, b) { return b ? '<div>' + escapeHtml(a) + ': ' + escapeHtml(b) + '</div>' : ''; };
+    box.innerHTML = '<div class="ph-v"><div class="i">' + escapeHtml(L2('Yükleniyor…', 'Загрузка…')) + '</div><b>' + escapeHtml(x.nm) + '</b><div>' + escapeHtml(phKind(x) + (x.kind === 'df' ? ' · ' + (x.done ? L2('Giderildi', 'Устранён') : L2('Açık', 'Открыт')) : '')) + '</div>' +
+      row(L2('Alt proje', 'Подпроект'), x.sub) + row(L2('Yer', 'Место'), x.place) + row(L2('Yorum', 'Комментарий'), x.cm) + row(L2('Kim', 'Кто'), reporterLabel(x.who || '')) + row(L2('Tarih', 'Дата'), pgDay(x.t)) + (x.st ? '<div style="color:#a61b1b">' + escapeHtml(x.st) + '</div>' : '') +
+      '<div class="a"><button type="button" data-go="-1"' + (i > 0 ? '' : ' disabled') + '>‹</button><button type="button" data-go="1"' + (i < L.length - 1 ? '' : ' disabled') + '>›</button>' +
+      (x.door ? '<button type="button" data-map="1">' + escapeHtml(L2('Haritada göster', 'Показать на карте')) + '</button>' : '') +
+      (/^https:\/\/drive\.google\.com\//.test(x.url || '') ? '<a target="_blank" rel="noopener" href="' + escapeHtml(x.url) + '">' + escapeHtml(L2('Disk’te aç', 'Открыть на Диске')) + '</a>' : '') + '</div></div>';
+    box.onclick = function (e) { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.go) phView(main, L, i + Number(b.dataset.go));
+      else if (b.dataset.map) { ['ph-one', 'ph-page'].forEach(function (y) { const p = $(y); if (p) p.remove(); }); dfToMap(main, x.door); } };
+    const src = await phFull(main, x.key, x.mf); if (!box.isConnected) return;
+    const s = box.querySelector('.i'); s.textContent = '';
+    if (src) { const im = document.createElement('img'); im.alt = x.nm; im.src = src; s.appendChild(im); } else s.textContent = L2('Fotoğraf yüklenemedi.', 'Не удалось загрузить фото.');
+  }
+  { const b = document.createElement('button'); b.type = 'button'; b.className = 'sm-open'; b.id = 'ph-btn'; b.style.display = 'none'; b.innerHTML = '<b id="ph-btn-t"></b><span>›</span>';
+    $('df-btn').after(b); b.addEventListener('click', function () { const m = mpMain(); if (m) phOpen(m); });
+    const _mb = mpBtn; mpBtn = function () { const r = _mb.apply(this, arguments), o = $('df-btn'); if (o.nextElementSibling !== b) o.after(b); b.style.display = mpIsMgr() && mpMain() ? '' : 'none'; $('ph-btn-t').textContent = L2('Proje fotoğrafları', 'Фото проекта'); return r; }; }
+
   // ── Сводка по всем проектам (2026-12-30, руководитель): шахматки — из телефона, отчёты и дефекты — с сервера ──
   const svMem = {};          // шахматка → { b64, r }: не пересчитываем, пока не изменилась
   let svN = 0;
   function svCount(sheets) {
-    const z = function () { return { doors: 0, inst: 0, tes: 0, haz: 0, need: 0, have: 0 }; }, all = z(), subs = {};
+    const z = function () { return { doors: 0, inst: 0, tes: 0, haz: 0, need: 0, have: 0 }; }, all = z(), subs = {}, rows = [];
     sheets.forEach(function (sh) {
       const door = sh.items.find(function (i) { return i.door; }); if (!door) return;
       sh.rows.forEach(function (row) {
         const c = z(); c.doors = 1; c.inst = smDone(sh, row, door) ? 1 : 0; c.tes = smDelivered(sh, row, door) ? 1 : 0; c.haz = smHazDone(sh, row) ? 1 : 0;
         sh.items.forEach(function (it) { if (it.door || !smApplicable(sh, row, it)) return; const n = smNeed(sh, row, it); c.need += n; c.have += Math.min(n, smQty(sh, row, it)); });
         const add = function (o) { Object.keys(c).forEach(function (k) { o[k] += c[k]; }); };
+        rows.push({ k: svKey(row.blok) + '|' + svKey(row.mirka), f: smTxt(row.kat), c: c });
         add(all); const s = String(row.sub || '').trim(); if (s) add(subs[s] = subs[s] || z());
       });
     });
-    return { all: all, subs: subs };
+    return { all: all, subs: subs, rows: rows };
+  }
+  // одна и та же дверь = одинаковые блок и марка; пробелы, вид тире, регистр и похожие латинские/русские буквы не различаются
+  function svKey(x) { return smTxt(x).toLowerCase().replace(/\s+/g, '').replace(/[–—]/g, '-').replace(/[abcehkmoptxy]/g, function (c) { return 'авсенкмортху'['abcehkmoptxy'.indexOf(c)]; }); }
+  // общая шахматка проекта + подпроектные: повтор двери из общей считается один раз, установленной — если отмечена хотя бы в одной.
+  // Марок-типов бывает много в блоке, поэтому двери сопоставляются по одной, сначала на том же этаже. Две подпроектные между собой не сравниваются.
+  function svJoin(no, books) {
+    const t = { doors: 0, inst: 0, tes: 0, haz: 0, need: 0, have: 0 }, main = books[no], free = {}, out = []; let same = 0;
+    if (main) main.rows.forEach(function (r) { const o = { f: r.f, c: Object.assign({}, r.c) }; out.push(o.c); (free[r.k] = free[r.k] || []).push(o); });
+    Object.keys(books).forEach(function (k) {
+      if (k === no || !books[k]) return;
+      const rest = [], hit = function (r, i) { const a = free[r.k].splice(i, 1)[0].c, b = r.c; same++;
+        a.inst = Math.max(a.inst, b.inst); a.tes = Math.max(a.tes, b.tes); a.haz = a.inst ? 0 : Math.max(a.haz, b.haz); a.need = Math.max(a.need, b.need); a.have = Math.min(a.need, Math.max(a.have, b.have)); };
+      books[k].rows.forEach(function (r) { const i = (free[r.k] || []).findIndex(function (o) { return o.f === r.f; }); if (i >= 0) hit(r, i); else rest.push(r); });
+      rest.forEach(function (r) { if (free[r.k] && free[r.k].length) hit(r, 0); else out.push(r.c); });
+    });
+    out.forEach(function (c) { Object.keys(t).forEach(function (x) { t[x] += c[x]; }); });
+    return { all: t, same: same };
   }
   async function svBook(k) {
     const b64 = localStorage.getItem('sm_wb_' + k); if (!b64) return null;
@@ -5633,23 +5773,25 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       if (!p.books.length) h += '<div class="s">' + escapeHtml(L2('Şahmat yok', 'Шахматки нет')) + '</div>';
       else if (!st.books) h += '<div class="s">' + escapeHtml(wait) + '</div>';
       else {
-        t = { doors: 0, inst: 0, tes: 0, haz: 0, need: 0, have: 0 }; const bad = [], parts = [];
-        p.books.forEach(function (k) { const r = st.books[k]; if (!r) { bad.push(k); return; } Object.keys(t).forEach(function (x) { t[x] += r.all[x]; });
+        const j = svJoin(p.no, st.books), bad = [], parts = []; t = j.all;
+        p.books.forEach(function (k) { const r = st.books[k]; if (!r) { bad.push(k); return; }
           if (p.books.length > 1) parts.push([k, r.all]); else Object.keys(r.subs).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); }).forEach(function (s) { parts.push([/^\d{1,2}$/.test(s) ? p.no + '.' + ('0' + s).slice(-2) : s, r.subs[s]]); }); });
         h += '<div class="sv-bar"><i style="width:' + svPct(t.inst, t.doors) + '%"></i></div>' + line(L2('Takılan kapı', 'Двери установлены'), of(t.inst, t.doors)) + (t.need ? line(L2('Takılan aksesuar', 'Фурнитура установлена'), of(t.have, t.need)) : '') +
           line(L2('Teslim edilen kapı', 'Двери сданы'), t.tes) + (t.haz ? line(L2('Hazır değil', 'Не готово'), t.haz) : '');
         if (bad.length) h += '<div class="w">' + escapeHtml(L2('Telefona yüklenmemiş, toplamda yok: ', 'Не загружено в телефон, в сумму не вошло: ') + bad.join(', ')) + '</div>';
+        if (j.same) h += '<div class="s">' + escapeHtml(L2('Hem genel hem alt proje şahmatında olan, bir kez sayılan kapı: ', 'Есть и в общей, и в подпроектной шахматке, посчитано один раз: ') + j.same) + '</div>';
         if (parts.length > 1) h += '<div class="sv-sub">' + parts.map(function (x) { return line(x[0], of(x[1].inst, x[1].doors)); }).join('') + '</div>';
       }
       if (st.def !== undefined) h += line(L2('Açık kusur', 'Открытые дефекты'), st.def === null ? '…' : st.def === false ? L2('bağlantı yok', 'нет связи') : st.def);
       const r = rep ? rep[p.no] : null;
       h += line(L2('Son rapor', 'Последний отчёт'), rep === null ? '…' : rep === false ? L2('bağlantı yok', 'нет связи') : r ? rpDate(r.tarih) : '—');
       return '<div class="sv-top"><b>' + escapeHtml(p.no + (p.name ? ' · ' + p.name : '')) + '</b>' + (t ? '<b>' + svPct(t.inst, t.doors) + '%</b>' : '') + '</div>' + h +
-        '<div class="a"><button type="button" data-go="' + escapeHtml(p.no) + '">' + escapeHtml(L2('Projeyi aç', 'Открыть проект')) + '</button>' + (st.def !== undefined ? '<button type="button" data-df="' + escapeHtml(p.no) + '">' + escapeHtml(L2('Kusurlar', 'Дефекты')) + '</button>' : '') + '</div>';
+        '<div class="a"><button type="button" data-go="' + escapeHtml(p.no) + '">' + escapeHtml(L2('Projeyi aç', 'Открыть проект')) + '</button><button type="button" data-pho="' + escapeHtml(p.no) + '">' + escapeHtml(L2('Fotoğraflar', 'Фото')) + '</button>' + (st.def !== undefined ? '<button type="button" data-df="' + escapeHtml(p.no) + '">' + escapeHtml(L2('Kusurlar', 'Дефекты')) + '</button>' : '') + '</div>';
     };
     box.innerHTML = L.length ? '<div id="sv-list">' + L.map(function (p) { return '<div class="pg-c" data-p="' + escapeHtml(p.no) + '">' + card(p) + '</div>'; }).join('') + '</div>' : '<div class="pg-note">' + escapeHtml(L2('Proje yok.', 'Проектов нет.')) + '</div>';
     const upd = function (p) { const e = Array.from(box.querySelectorAll('[data-p]')).find(function (x) { return x.dataset.p === p.no; }); if (e) e.innerHTML = card(p); };
     box.onclick = function (e) { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.pho) { phOpen(b.dataset.pho); return; }
       if (b.dataset.df) dfOpen(b.dataset.df);
       else if (b.dataset.go) { if (svGo(b.dataset.go)) $('sv-page').remove(); else smToast(L2('Proje listede yok.', 'Проекта нет в списке.')); } };
     const getRep = api(null, 'a=reports&token=' + encodeURIComponent(pin) + '&site=').then(function (j) {
@@ -5697,7 +5839,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     function texts() {
       $('oc-t').textContent = L2('Projeler ve ekip', 'Проекты и команда');
       $('oc-s').textContent = L2('Proje oluştur, düzenle; kim çalışıyor', 'Создать или изменить проект; кто сейчас работает');
-      $('proj-back').textContent = L2('‹ Projeler', '‹ Проекты'); svB.textContent = L2('Özet', 'Сводка'); $('df-btn-t').textContent = L2('Proje kusurları', 'Дефекты проекта');
+      $('proj-back').textContent = L2('‹ Projeler', '‹ Проекты'); svB.textContent = L2('Özet', 'Сводка'); $('df-btn-t').textContent = L2('Proje kusurları', 'Дефекты проекта'); $('ph-btn-t').textContent = L2('Proje fotoğrafları', 'Фото проекта');
       $('proj-lbl').textContent = L2('Proje', 'Проект');
       $('sub-lbl').textContent = L2('Alt proje', 'Подпроект');
       $('note-lbl').textContent = L2('Rapor notu', 'Описание к отчёту');
