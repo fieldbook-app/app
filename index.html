@@ -990,6 +990,62 @@ html body.scr-proj #pj-main .pj-btns{grid-template-columns:repeat(2,minmax(0,1fr
 #dk-dash .dk-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 }
 @media (min-width:1000px) and (max-width:1699px){#dk-dash .dk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ── Удобство (2026-12-31) ── */
+#sb-row{display:block}
+#sb-n{display:none}
+#sb-bar .status{margin:0 0 8px}
+#sm-help{display:none}
+#kisi-btns{display:flex;gap:6px}
+#kisi-btns button{flex:1;min-width:0;min-height:44px;font-size:15px;font-weight:600;padding:0;border:1px solid var(--field)!important;border-radius:6px!important;background:#fff!important;color:var(--ink2)!important;cursor:pointer}
+#kisi-btns button.on{background:var(--ref)!important;border-color:var(--blue)!important}
+#kisi-btns.bad button{border-color:var(--bad-b)!important}
+#kisi-btns+#kisi{display:none;margin-top:8px}
+#kisi-btns.more+#kisi{display:block}
+body.role-mj #note-field{display:none!important}
+#mf-modal .mf-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#mf-modal .mf-b button{font-size:12px!important;padding:9px 2px!important}
+@media (max-width:999px){
+html body.has-who #role-tag{display:none!important}
+html body.has-who #form-screen .topbar{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 14px!important}
+html body.has-who #form-screen .topbar .title{display:none}
+html body.has-who #form-screen .topbar #hdr-date{margin:0!important;flex:1}
+html body.has-who #form-screen .topbar .lang-dd{position:relative!important;top:auto!important;right:auto!important;transform:none!important;margin:0!important}
+html body.scr-obj #report-form{display:flex;flex-direction:column}
+html body.scr-obj.dk-has #saha-field{display:none!important}
+html body.scr-obj.dk-has #dk-dash{display:block;order:-1;margin:0 0 16px;color:var(--ink2)}
+#dk-dash .dk-l{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#556A7B;margin:0 0 8px}
+#dk-dash .dk-p{display:block;width:100%;text-align:left;padding:13px 14px;margin:0 0 8px;background:#fff!important;border:1px solid var(--field)!important;border-radius:8px!important;color:var(--ink2)!important;font-size:14px;font-weight:400}
+#dk-dash .dk-c{display:flex;justify-content:space-between;gap:10px;font-size:17px;font-weight:600;color:var(--graphite)}
+#dk-dash .dk-e,#dk-dash .dk-k{display:flex;justify-content:space-between;gap:10px;margin-top:5px;font-size:13px;color:#556A7B}
+#dk-dash .dk-k b{color:var(--ink2);font-weight:600}
+#dk-dash .dk-bar{display:block;height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:8px}
+#dk-dash .dk-bar i{display:block;height:100%;background:var(--steel)}
+html body.scr-proj main{padding-bottom:0}
+#sb-bar{position:sticky;bottom:0;z-index:4;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--field)}
+#sb-bar.off{display:none}
+#sb-row{display:flex;align-items:center;gap:12px}
+#sb-n{display:block;flex:1;min-width:0;font-size:12.5px;line-height:1.3;color:#556A7B}
+#sb-n b{display:block;font-size:14px;color:var(--ink2)}
+#sb-row .submit{width:auto;flex:none;margin:0;padding:13px 18px}
+#sb-n:empty{display:none}
+#sb-n:empty+.submit{flex:1}
+#sm-help{display:block;flex:none;width:42px}
+body:not(.sm-hlp) #sm-legend,body:not(.sm-hlp) #sm-tip:not(.warn),body:not(.sm-hlp) #sm-xls{display:none!important}
+#sm-page .sm-mode.in-page button{min-height:38px!important;padding:5px 2px!important;font-size:12.5px!important}
+#sm-page .sm-find{padding-bottom:8px}
+#sm-scroll .sm-table thead th.op{min-width:78px!important;overflow-wrap:break-word!important}
+}
+@media (min-width:1000px){
+html body.scr-proj #report-form>#pj-main{order:9;margin:18px 0 0!important}
+#dk-dash tr.dk-fl{cursor:pointer}
+#dk-dash tr.dk-fl:hover td,#dk-dash tr.dk-fl:focus td{background:var(--ref)}
+#dk-dash .dk-col{display:grid;gap:12px;min-width:0}
+#dk-dash .dk-tm h2{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#dk-dash .dk-tm h2 button{font-size:13px;font-weight:600;padding:5px 10px;min-height:0}
+#dk-dash .dk-ts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:4px}
+#dk-dash .dk-tm .tm-r{padding:8px 0}
+#dk-dash .dk-tm .tm-x{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -1112,7 +1168,7 @@ html body.scr-proj #pj-main .pj-btns{grid-template-columns:repeat(2,minmax(0,1fr
           <button type="button" data-mode="sok" data-i18n="sm_mode_sok">Sök-tak</button>
           <button type="button" data-mode="hazir" data-i18n="sm_mode_haz">Hazır değil</button>
   </div>
-  <div class="sm-find"><input type="search" id="sm-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" id="sm-nf" aria-pressed="false"></button></div>
+  <div class="sm-find"><button type="button" id="sm-help" aria-label="?" aria-pressed="false">?</button><input type="search" id="sm-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" id="sm-nf" aria-pressed="false"></button></div>
   <div class="sm-legend" id="sm-legend"></div>
   <div class="sm-tip" id="sm-tip"></div>
   <div style="text-align:center;margin:0 0 6px"><button type="button" id="sm-xls" class="pj-b">Excel indir</button></div>
@@ -2709,6 +2765,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   Object.assign(L2T, { 'Hem genel hem alt proje şahmatında olan, bir kez sayılan kapı: ': ['Umumiy va kichik loyiha shaxmatkasida ham bor, bir marta hisoblangan eshiklar: ', 'Жалпы жана чакан долбоордун шахматкасында тең бар, бир жолу эсептелген эшиктер: ', 'Ҳам дар шахматкаи умумӣ ва ҳам дар зерлоиҳа ҳаст, як бор ҳисоб шуд: '] });
   Object.assign(L2T, {"Fotoğraflar": ["Suratlar", "Сүрөттөр", "Суратҳо"], "Proje fotoğrafları": ["Loyiha suratlari", "Долбоордун сүрөттөрү", "Суратҳои лоиҳа"], "Fotoğraf yok.": ["Surat yo‘q.", "Сүрөт жок.", "Сурат нест."], "Kusur": ["Nuqson", "Кемчилик", "Нуқсон"], "Hepsi": ["Hammasi", "Баары", "Ҳама"], "Kapı, №, kişi, yorum": ["Eshik, №, kim, izoh", "Эшик, №, ким, комментарий", "Дар, №, кӣ, шарҳ"], "Yüklenemedi": ["Yuklanmadi", "Жүктөлгөн жок", "Бор нашуд"], "Daha fazla göster": ["Yana ko‘rsatish", "Дагы көрсөтүү", "Боз нишон додан"], "Yer": ["Joy", "Жери", "Ҷой"], "Kim": ["Kim", "Ким", "Кӣ"], "Disk’te aç": ["Diskda ochish", "Дисктен ачуу", "Дар Диск кушодан"]});
   Object.assign(L2T, {"Son raporlar": ["Oxirgi hisobotlar", "Акыркы отчёттор", "Ҳисоботҳои охирин"], "Alt projelere göre": ["Kichik loyihalar bo‘yicha", "Суб-долбоорлор боюнча", "Аз рӯи зерлоиҳаҳо"], "Blok ve katlara göre": ["Blok va qavatlar bo‘yicha", "Блоктор жана кабаттар боюнча", "Аз рӯи блокҳо ва ошёнаҳо"], "Takıldı": ["O‘rnatildi", "Орнотулду", "Насб шуд"], "Teslim": ["Topshirildi", "Тапшырылды", "Супорида шуд"], "Açık kusurlar": ["Ochiq nuqsonlar", "Ачык кемчиликтер", "Нуқсонҳои кушода"], "Şahmat, harita ve rapor için soldan alt projeyi seçin.": ["Shaxmatka, xarita va hisobot uchun chapdan kichik loyihani tanlang.", "Шахматка, карта жана отчёт үчүн сол жактан суб-долбоорду тандаңыз.", "Барои шахматка, харита ва ҳисобот аз чап зерлоиҳаро интихоб кунед."], "Cihaza yüklenmemiş, toplamda yok: ": ["Qurilmaga yuklanmagan, jamiga kirmagan: ", "Түзмөккө жүктөлгөн эмес, жалпы санга кирген жок: ", "Ба дастгоҳ бор нашудааст, ба ҷамъ дохил нест: "]});
+  Object.assign(L2T, {"Bugün işaretlenen": ["Bugun belgilangan", "Бүгүн белгиленген", "Имрӯз қайд шуд"], "işaret yok": ["hozircha yo‘q", "азырынча жок", "ҳоло нест"], "aksesuar": ["furnitura", "фурнитура", "фурнитура"], "teslim": ["topshirish", "тапшыруу", "супоридан"], "sök-tak": ["yechib-o‘rnatish", "чечип-орнотуу", "кушодан-насб"], "hazır değil": ["tayyor emas", "даяр эмес", "тайёр нест"], "iptal": ["bekor qilish", "жокко чыгаруу", "бекор"], "Şahmat henüz yüklenmedi.": ["Shaxmatka hali yuklanmagan.", "Шахматка азырынча жүктөлгөн жок.", "Шахматка ҳоло бор нашудааст."], "Bu kat seçili alt projede yok.": ["Tanlangan kichik loyihada bu qavat yo‘q.", "Тандалган суб-долбоордо бул кабат жок.", "Дар зерлоиҳаи интихобшуда ин ошёна нест."]});
   function L2(tr, ru) {
     if (lang === 'tr') return tr; if (lang === 'ru') return ru;
     const x = L2T[tr]; const i = { uz: 0, ky: 1, tg: 2 }[lang];
@@ -5542,13 +5599,15 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const box = $('tm-list'); if (!box) return;
     let j; try { j = await api(null, 'a=who&token=' + encodeURIComponent(pin)); } catch (e) { $('tm-sub').textContent = L2('Bağlantı yok', 'Нет связи'); return; }
     if (!j || !j.ok || !j.list) { $('tm-sub').textContent = (j && j.error === 'forbidden') ? L2('Sadece yönetici', 'Только для руководителя') : L2('Sunucu güncellenmeli', 'Нужно обновить серверный скрипт'); return; }
+    const T = tmParts(j); $('tm-sum').innerHTML = T.sum; $('tm-sub').textContent = L2('güncellendi ', 'обновлено ') + tmHM(Date.now()); box.innerHTML = T.list;
+  }
+  function tmParts(j, lite) {
     const now = j.now || Date.now(), dayStart = new Date(now); dayStart.setHours(0, 0, 0, 0);
     const st = function (x) { return x.t && now - x.t < 4 * 60000 ? 2 : (x.t && x.t >= dayStart.getTime() ? 1 : 0); };
     const L = j.list.slice().sort(function (a, b) { return st(b) - st(a) || (b.t || 0) - (a.t || 0) || String(a.ru).localeCompare(String(b.ru)); });
     const on = L.filter(function (x) { return st(x) === 2; }).length, day = L.filter(function (x) { return st(x) >= 1; }).length, rep = L.filter(function (x) { return x.rep; }).length;
-    $('tm-sum').innerHTML = '<span>🟢 ' + escapeHtml(L2('şimdi', 'сейчас')) + ': <b>' + on + '</b></span><span>🟡 ' + escapeHtml(L2('bugün girdi', 'заходили сегодня')) + ': <b>' + day + '</b></span><span>📄 ' + escapeHtml(L2('bugün rapor', 'отчёт сегодня')) + ': <b>' + rep + '</b> / ' + L.length + '</span>';
-    $('tm-sub').textContent = L2('güncellendi ', 'обновлено ') + tmHM(Date.now());
-    box.innerHTML = L.map(function (x) {
+    const sum = '<span>🟢 ' + escapeHtml(L2('şimdi', 'сейчас')) + ': <b>' + on + '</b></span><span>🟡 ' + escapeHtml(L2('bugün girdi', 'заходили сегодня')) + ': <b>' + day + '</b></span><span>📄 ' + escapeHtml(L2('bugün rapor', 'отчёт сегодня')) + ': <b>' + rep + '</b> / ' + L.length + '</span>';
+    const list = L.map(function (x) {
       const s2 = st(x), nm = L2(x.tr, x.ru || x.tr);
       const where = s2 ? [x.s, s2 === 2 ? tmScr(x.sc) : ''].filter(Boolean).join(' · ') : (x.sahalar || []).join(', ');
       const warn = [];
@@ -5560,8 +5619,9 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       const rp = x.rep ? '<span class="ok">✓ ' + escapeHtml(L2('rapor ', 'отчёт ') + tmHM(x.rep.t)) + '</span>' : '<span class="no">' + escapeHtml(L2('rapor yok', 'отчёта нет')) + '</span>';
       return '<div class="tm-r"><div class="tm-dot' + (s2 === 2 ? ' on' : s2 ? ' day' : '') + '"></div><div class="tm-m"><div class="tm-n">' + escapeHtml(nm) + '<small>' + escapeHtml((x.id || '') + (x.rol === 'Yönetici' ? ' · ' + L2('yönetici', 'руководитель') : '')) + '</small></div>' +
         '<div class="tm-d">' + escapeHtml(where || '—') + (warn.length ? ' · <span class="w">' + escapeHtml(warn.join(' · ')) + '</span>' : '') + '</div></div>' +
-        '<div class="tm-x">' + seen + '<br>' + rp + mfTmBtn(x) + '</div></div>';
+        '<div class="tm-x">' + seen + '<br>' + rp + (lite ? '' : mfTmBtn(x)) + '</div></div>';
     }).join('') || '<div class="tm-d" style="padding:16px">' + escapeHtml(L2('Liste boş', 'Список пуст')) + '</div>';
+    return { sum: sum, list: list };
   }
   function tmOpen() {
     tmClose();
@@ -5967,6 +6027,46 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     scr();
   })();
 
+  // ── Удобство (2026-12-31): закреплённая отправка, люди кнопками, одно примечание, подсказка шахматки под «?» ──
+  const crewBox = document.createElement('div'); crewBox.id = 'kisi-btns';
+  crewBox.innerHTML = [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '">' + n + '</button>'; }).join('') + '<button type="button" data-n="">…</button>';
+  $('kisi').before(crewBox);
+  function crewSync() {
+    const v = $('kisi').value; let hit = false;
+    crewBox.querySelectorAll('button').forEach(function (b) { const on = !!v && b.dataset.n === v; if (on) hit = true; b.classList.toggle('on', on); });
+    const more = !!v && !hit; crewBox.lastChild.classList.toggle('on', more); crewBox.classList.toggle('more', more); if (v) crewBox.classList.remove('bad');
+  }
+  function crewBad() { crewBox.classList.add('bad'); crewBox.scrollIntoView({ block: 'center' }); }
+  crewBox.addEventListener('click', function (e) {
+    const b = e.target.closest('button'), s = $('kisi'); if (!b) return;
+    if (b.dataset.n) { s.value = b.dataset.n; s.dispatchEvent(new Event('change', { bubbles: true })); } else { crewBox.classList.add('more'); s.focus(); }
+  });
+  $('kisi').addEventListener('change', crewSync);
+  const sbBar = document.createElement('div'); sbBar.id = 'sb-bar'; sbBar.innerHTML = '<div id="sb-row"><div id="sb-n"></div></div>';
+  submitBtn.before(sbBar); sbBar.prepend(statusEl); $('sb-row').appendChild(submitBtn);
+  function sbDraw() {
+    sbBar.classList.toggle('off', submitBtn.style.display === 'none');
+    let h = '';
+    if (smActive() && sahaInput.value.trim()) {
+      const c = smCollect(), q = function (L) { return L.reduce(function (a, x) { return a + (x.q || 1); }, 0); }, p = [];
+      const add = function (n, tr, ru) { if (n) p.push(L2(tr, ru) + ': ' + n); };
+      add(c.add.filter(function (x) { return x.it.door; }).length, 'kapı', 'двери'); add(q(c.add.filter(function (x) { return !x.it.door; })), 'aksesuar', 'фурнитура');
+      add(q(c.tadd), 'teslim', 'сдача'); add(c.sadd.length, 'sök-tak', 'снятие-установка'); add(c.hadd.length, 'hazır değil', 'не готово');
+      add(c.del.length + c.tdel.length + c.sdel.length + c.hdel.length, 'iptal', 'отмена');
+      h = escapeHtml(L2('Bugün işaretlenen', 'Отмечено сегодня')) + '<b>' + escapeHtml(p.join(', ') || L2('işaret yok', 'пока ничего')) + '</b>';
+    }
+    if ($('sb-n').innerHTML !== h) $('sb-n').innerHTML = h;
+    if (APP_ROLE === 'montajci') $('aciklama').placeholder = $('saha-tanim').placeholder;
+  }
+  { const w = function (f) { return function () { const r = f.apply(this, arguments); try { sbDraw(); } catch (e) {} return r; }; };
+    smToggle = w(smToggle); smRenderSum = w(smRenderSum); pjLang = w(pjLang); }
+  document.querySelectorAll('.lang-dd').forEach(function (d) { d.addEventListener('click', function () { setTimeout(function () { try { sbDraw(); } catch (e) {} }, 60); }); });
+  $('sm-help').addEventListener('click', function () { this.setAttribute('aria-pressed', String(document.body.classList.toggle('sm-hlp'))); this.classList.toggle('on', document.body.classList.contains('sm-hlp')); });
+  // ошибку убираем, как только человек что-то исправил
+  const stClear = function () { statusEl.className = 'status'; };
+  ['input', 'change'].forEach(function (x) { form.addEventListener(x, stClear); }); ['sm-ok', 'sm-back'].forEach(function (x) { $(x).addEventListener('click', stClear); });
+  try { crewSync(); sbDraw(); } catch (e) {}
+
   // ── Широкий экран (2026-12-31): слева проекты, в центре сводка, справа прежние кнопки. Данные те же, что у «Сводки», «Дефектов» и «Отчёта» ──
   (function () {
     const mq = window.matchMedia('(min-width:1000px)'), TTL = 3e5;
@@ -5975,7 +6075,8 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     let rep = null, repT = 0, repBusy = false, run = 0, tm = 0;   // rep: null — загрузка, false — нет связи
     const def = {}, defT = {}, books = {}, doors = {};
     const E = function (x) { return escapeHtml(String(x == null ? '' : x)); };
-    const on = function () { return mq.matches && document.body.classList.contains('has-who'); };
+    const wide = function () { return mq.matches; }, on = function () { return document.body.classList.contains('has-who'); };
+    let team = null, teamT = 0; const CK = 'icon_cnt_v1', LK = 'icon_last_v1';
     const cur = function () { return document.body.classList.contains('scr-proj') ? mpMain() : ''; };
     const num = function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); };
     const off = function () { return L2('bağlantı yok', 'нет связи'); };
@@ -6023,7 +6124,57 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
         return '<button type="button" class="dk-p dk-go" data-p="' + E(p.no) + '"><span class="dk-c"><span>' + E(p.no + (p.name ? ' · ' + p.name : '')) + '</span>' + (t && t.doors ? '<span>' + svPct(t.inst, t.doors) + '%</span>' : '') + '</span>' +
           (!p.books.length ? '<span class="dk-e">' + E(L2('Şahmat yok', 'Шахматки нет')) + '</span>' : !r ? '<span class="dk-e">' + E(L2('sayılıyor…', 'считаю…')) + '</span>' : !t ? '' : bar(t.inst, t.doors) + k(L2('Takılan kapı', 'Двери установлены'), t.inst + ' ' + of + ' ' + t.doors) + (t.need ? k(L2('Takılan aksesuar', 'Фурнитура установлена'), t.have + ' ' + of + ' ' + t.need) : '') + k(L2('Teslim edilen kapı', 'Двери сданы'), t.tes)) +
           (mpMeta()[p.no] ? k(L2('Açık kusur', 'Открытые дефекты'), d === undefined ? '…' : d === false ? off() : d.length) : '') +
-          (!boss() ? '' : k(L2('Son rapor', 'Последний отчёт'), rep === null ? '…' : rep === false ? off() : last ? rpDate(last.tarih) : '—')) + '</button>'; }).join('') || '<div class="dk-e">' + E(L2('Proje yok.', 'Проектов нет.')) + '</div>') + '</div>' + repHtml('', 8) + '</div>');
+          (!boss() ? '' : k(L2('Son rapor', 'Последний отчёт'), rep === null ? '…' : rep === false ? off() : last ? rpDate(last.tarih) : '—')) + '</button>'; }).join('') || '<div class="dk-e">' + E(L2('Proje yok.', 'Проектов нет.')) + '</div>') + '</div>' + (boss() ? '<div class="dk-col">' + teamHtml() + repHtml('', 8) + '</div>' : '') + '</div>');
+    }
+    function teamHtml() {
+      if (!mpIsMgr()) return '';
+      return '<div class="dk-p dk-tm"><h2>' + E(L2('Ekip', 'Команда')) + '<button type="button" class="pj-b" data-team="1">' + E(L2('Aç', 'Открыть')) + '</button></h2>' + (team ? '<div class="dk-ts">' + team.sum + '</div><div class="dk-scr">' + team.list + '</div>' : '<div class="dk-e">' + E(team === false ? off() : L2('Yükleniyor…', 'Загрузка…')) + '</div>') + '</div>';
+    }
+    async function loadTeam(force) {
+      if (!on() || !wide() || cur() || !mpIsMgr() || document.hidden || (!force && Date.now() - teamT < 55000)) return;
+      teamT = Date.now(); const who = reporter; let j = null; try { j = await api(null, 'a=who&token=' + encodeURIComponent(pin)); } catch (e) {}
+      if (who !== reporter) return; if (j && j.ok && j.list) team = tmParts(j, true); else if (!team) team = false; draw();
+    }
+    setInterval(function () { loadTeam(); }, 60000);
+    // телефон: проекты карточками; двери считаем один раз и помним, пока шахматка не изменилась
+    const sigOf = function (p) { return p.books.map(function (k) { const b = localStorage.getItem('sm_wb_' + k) || ''; let h = 0; for (let i = 0; i < b.length; i++) h = (h * 31 + b.charCodeAt(i)) | 0; return k + ':' + b.length + ':' + h; }).join(','); };
+    let cnt = null;
+    function drawCards() {
+      const L = list(), C = cnt || (cnt = smJ(CK, {})); document.body.classList.toggle('dk-has', L.length > 0);
+      setH(dash, '<div class="dk-l">' + E(L2('Projeler', 'Проекты')) + '</div>' + L.map(function (p) {
+        const c = C[reporter + '|' + p.no], n = p.books.length && c && c.d;
+        return '<button type="button" class="dk-p dk-go" data-p="' + E(p.no) + '"><span class="dk-c"><span>' + E(p.no + (p.name ? ' · ' + p.name : '')) + '</span><span>' + (n ? svPct(c.i, c.d) + '%' : '›') + '</span></span>' +
+          (n ? '<span class="dk-k"><span>' + E(L2('Takılan kapı', 'Двери установлены')) + '</span><b>' + c.i + ' ' + E(L2('/', 'из')) + ' ' + c.d + '</b></span>' + bar(c.i, c.d) : p.books.length ? '' : '<span class="dk-e">' + E(L2('Şahmat yok', 'Шахматки нет')) + '</span>') + '</button>'; }).join(''));
+    }
+    async function loadCards() {
+      const n = ++run, who = reporter, live = function () { return n === run && who === reporter && on() && !wide() && !cur(); };
+      if (!live()) return; drawCards(); await new Promise(function (r) { setTimeout(r, 1200); });
+      for (const p of list()) {
+        if (!live()) return; if (!p.books.length) continue;
+        const key = who + '|' + p.no, sig = sigOf(p) + accWhole(p.no); if (cnt[key] && cnt[key].s === sig) continue;
+        const o = {}; for (const k of p.books) { try { o[k] = await svBook(k); } catch (e) { o[k] = null; } await new Promise(function (r) { setTimeout(r, 30); }); if (!live()) return; }
+        books[p.no] = o; const r = calc(p); if (!r || r.bad.length) continue;   // не всё загружено — неполное число не показываем
+        cnt[key] = { s: sig, i: r.t ? r.t.inst : 0, d: r.t ? r.t.doors : 0 }; try { localStorage.setItem(CK, JSON.stringify(cnt)); } catch (e) {} drawCards();
+      }
+    }
+    // последний проект: телефон открывает его сам; «‹ Проекты» забывает
+    let lastDone = '';
+    function lastSave() { const m = mpMain(); if (!m || !reporter) return; try { localStorage.setItem(LK, JSON.stringify({ w: reporter, m: m, s: $('saha-sub').value || '' })); } catch (e) {} }
+    function lastOpen() {
+      if (!on() || lastDone === reporter || !sahaSt.mains.length) return; lastDone = reporter;
+      const x = smJ(LK, {}); if (wide() || x.w !== reporter || mpMain() || sahaInput.value || !svGo(x.m)) return;
+      const q = $('saha-sub'); if (x.s && Array.from(q.options).some(function (o) { return o.value === x.s; }) && q.value !== x.s) { q.value = x.s; q.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+    $('proj-back').addEventListener('click', function () { try { localStorage.removeItem(LK); } catch (e) {} });
+    // блок и этаж из таблицы → шахматка на этом месте
+    function goFloor(b, f) {
+      if (mpNeedSub()) { smToast(L2('Önce alt proje seçin', 'Сначала выберите подпроект')); return; }
+      if (!smActive() || !smSheets.length) { smToast(L2('Şahmat henüz yüklenmedi.', 'Шахматка ещё не загружена.')); return; }
+      let to = ''; smSheets.forEach(function (sh, i) { sh.blocks.forEach(function (x) { if (!to && smTxt(x) === b && sh.rows.some(function (r) { return r.blok === x && smTxt(r.kat) === f; })) to = i + '|' + x; }); });
+      if (!to) { smToast(L2('Bu kat seçili alt projede yok.', 'В выбранном подпроекте этого этажа нет.')); return; }
+      smCur = to; smOpenPage();
+      const sc = $('sm-scroll'), td = Array.from(sc.querySelectorAll('td.kat')).find(function (x) { return smTxt(x.textContent) === f; }), hd = sc.querySelector('thead');
+      if (td) sc.scrollTop += td.parentNode.getBoundingClientRect().top - sc.getBoundingClientRect().top - (hd ? hd.getBoundingClientRect().height : 0);
     }
     function drawProj(main) {
       const p = list().find(function (x) { return x.no === main; }) || { no: main, name: '', books: [] }, r = calc(p), t = r && r.t, of = L2('/', 'из'), v = $('saha-sub').value;
@@ -6037,9 +6188,9 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       if (p.books.length) h += t ? tile(L2('Takılan kapı', 'Двери установлены'), t.inst, sm(t.inst, t.doors)) + (t.need ? tile(L2('Takılan aksesuar', 'Фурнитура установлена'), t.have, sm(t.have, t.need)) : '') + tile(L2('Teslim edilen kapı', 'Двери сданы'), t.tes, sm(t.tes, t.doors)) + tile(L2('Hazır değil', 'Не готово'), t.haz) : r ? '' : tile(L2('Takılan kapı', 'Двери установлены'), '…');
       if (mpMeta()[main]) h += tile(L2('Açık kusur', 'Открытые дефекты'), d === undefined ? '…' : d === false ? '—' : d.length, d === false ? '<small>' + E(off()) + '</small>' : '', 'df');
       if (boss()) h += tile(L2('Son rapor', 'Последний отчёт'), rep === null ? '…' : last ? rpDate(last.tarih).slice(0, 5) : '—', rep === false ? '<small>' + E(off()) + '</small>' : last ? '<small>' + E(reporterLabel(last.raporu_giren || '')) + '</small>' : '', 'rp'); h += '</div><div class="dk-2"><div>';
-      const table = function (ttl, first, rows) { return '<div class="dk-p"><h2>' + E(ttl) + '</h2><div class="dk-scr"><table><thead><tr><th>' + E(first) + '</th><th>' + E(L2('Kapı', 'Дверей')) + '</th><th>' + E(L2('Takıldı', 'Установлено')) + '</th><th>' + E(L2('Teslim', 'Сдано')) + '</th><th></th></tr></thead><tbody>' + rows.map(function (x) { return '<tr><td>' + E(x[0]) + '</td><td>' + x[1].doors + '</td><td>' + x[1].inst + '</td><td>' + x[1].tes + '</td><td title="' + svPct(x[1].inst, x[1].doors) + '%">' + bar(x[1].inst, x[1].doors) + '</td></tr>'; }).join('') + '</tbody></table></div></div>'; };
+      const table = function (ttl, first, rows, at) { return '<div class="dk-p"><h2>' + E(ttl) + '</h2><div class="dk-scr"><table><thead><tr><th>' + E(first) + '</th><th>' + E(L2('Kapı', 'Дверей')) + '</th><th>' + E(L2('Takıldı', 'Установлено')) + '</th><th>' + E(L2('Teslim', 'Сдано')) + '</th><th></th></tr></thead><tbody>' + rows.map(function (x) { return '<tr' + (at ? ' class="dk-fl" role="button" tabindex="0" data-b="' + E(x[1].b) + '" data-f="' + E(x[1].f) + '"' : '') + '><td>' + E(x[0]) + '</td><td>' + x[1].doors + '</td><td>' + x[1].inst + '</td><td>' + x[1].tes + '</td><td title="' + svPct(x[1].inst, x[1].doors) + '%">' + bar(x[1].inst, x[1].doors) + '</td></tr>'; }).join('') + '</tbody></table></div></div>'; };
       if (r && r.parts.length > 1) h += table(L2('Alt projelere göre', 'По подпроектам'), L2('Alt proje', 'Подпроект'), r.parts);
-      if (r && r.floors.length) h += table(L2('Blok ve katlara göre', 'По блокам и этажам'), L2('Blok', 'Блок') + ', ' + L2('Kat', 'Этаж').toLowerCase(), r.floors.map(function (x) { return [[x.b, x.f].filter(Boolean).join(' · ') || '—', x]; }));
+      if (r && r.floors.length) h += table(L2('Blok ve katlara göre', 'По блокам и этажам'), L2('Blok', 'Блок') + ', ' + L2('Kat', 'Этаж').toLowerCase(), r.floors.map(function (x) { return [[x.b, x.f].filter(Boolean).join(' · ') || '—', x]; }), true);
       const rh = repHtml(main, 6), two = !!(r && (r.parts.length > 1 || r.floors.length)); h += (two ? rh : '') + '</div><div>';
       if (mpMeta()[main]) h += '<div class="dk-p"><h2>' + E(L2('Açık kusurlar', 'Открытые дефекты')) + '</h2>' + (d === undefined ? '<div class="dk-e">' + E(L2('Yükleniyor…', 'Загрузка…')) + '</div>' : d === false ? '<div class="dk-e">' + E(off()) + '</div>' : !d.length ? '<div class="dk-e">' + E(L2('Açık kusur yok.', 'Открытых дефектов нет.')) + '</div>' : d.slice(0, 6).map(function (x) {
         const o = D && D[x.door], n = Math.floor((Date.now() - (x.t || 0)) / 864e5);
@@ -6047,9 +6198,10 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
         (d.length > 6 ? '<button type="button" class="dk-r" data-go="df"><b>' + E(L2('Hepsini göster', 'Показать все') + ': ' + d.length) + '</b></button>' : '')) + '</div>';
       setH(dash, (h + (two ? '' : rh) + '</div></div>').replace('<div class="dk-2"><div></div>', '<div class="dk-2">'));
     }
-    function draw() { if (!on()) return; drawSide(); const c = cur(); if (c) drawProj(c); else drawHome(); }
+    function draw() { if (!on()) return; if (!wide()) { if (!cur()) drawCards(); return; } drawSide(); const c = cur(); if (c) drawProj(c); else drawHome(); }
     async function load(force) {
-      if (!on()) return; const n = ++run, live = function () { return n === run && on(); }, who = reporter, c = cur(), now = Date.now();
+      if (!on()) return; if (!wide()) { loadCards(); return; } loadTeam(force);
+      const n = ++run, live = function () { return n === run && on() && wide(); }, who = reporter, c = cur(), now = Date.now();
       draw();
       if (boss() && !repBusy && (force || now - repT > TTL)) {
         repBusy = true;
@@ -6073,8 +6225,8 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     }
     let whoK = null, must = false;
     function kick(force) {
-      if (whoK !== reporter) { whoK = reporter; rep = null; repT = 0; [def, defT, books, doors].forEach(function (o) { Object.keys(o).forEach(function (k) { delete o[k]; }); }); }
-      if (!on()) return; draw(); if (force === true) must = true; clearTimeout(tm); tm = setTimeout(function () { const f = must; must = false; load(f); }, 60);
+      if (whoK !== reporter) { whoK = reporter; rep = null; repT = 0; team = null; teamT = 0; [def, defT, books, doors].forEach(function (o) { Object.keys(o).forEach(function (k) { delete o[k]; }); }); }
+      if (!on()) return; lastSave(); draw(); setTimeout(lastOpen, 0); clearTimeout(tm); clearTimeout(tm); tm = setTimeout(function () { const f = must; must = false; load(f); }, 60);
     }
     const home = function () { $('proj-back').click(); };
     side.addEventListener('click', function (e) {
@@ -6084,13 +6236,16 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
       else if (b.dataset.s) { const s = $('saha-sub'); s.value = b.dataset.s; s.dispatchEvent(new Event('change', { bubbles: true })); }
     });
     dash.addEventListener('click', function (e) {
+      const fl = e.target.closest('tr.dk-fl'); if (fl) { goFloor(fl.dataset.b, fl.dataset.f); return; }
       const b = e.target.closest('button'); if (!b) return; const c = cur();
       if (b.dataset.ref) { smSyncAll(); kick(true); }
       else if (b.dataset.p) svGo(b.dataset.p);
+      else if (b.dataset.team) tmOpen();
       else if (b.dataset.go === 'df') dfOpen(c);
       else if (b.dataset.go === 'rp') rpOpen();
       else if (b.dataset.map) { if (mpNeedSub()) smToast(L2('Önce alt proje seçin', 'Сначала выберите подпроект')); else { dfGoto = b.dataset.map; mpOpen(); } }
     });
+    dash.addEventListener('keydown', function (e) { const fl = e.target.closest('tr.dk-fl'); if (fl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goFloor(fl.dataset.b, fl.dataset.f); } });
     const after = function (f) { return function () { const r = f.apply(this, arguments); try { kick(); } catch (e) {} return r; }; };
     applySahaSelection = after(applySahaSelection); updateWho = after(updateWho); pjLang = after(pjLang);
     const _sy = smSyncAll; smSyncAll = async function () { const r = await _sy.apply(this, arguments); try { kick(); } catch (e) {} return r; };
@@ -6377,7 +6532,10 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     if (f.kisi) { $('kisi').value = f.kisi; $('kisi-manuel').style.display = f.kisi === 'manuel' ? 'block' : 'none'; }
     if (f.km) $('kisi-manuel').value = f.km;
     if (f.ac) $('aciklama').value = f.ac;
-    if (f.st && $('saha-tanim')) $('saha-tanim').value = f.st;
+    if (f.st && $('saha-tanim')) {   // у монтажника одно поле: старый черновик второго поля дописываем в примечание
+      if (APP_ROLE === 'montajci') { const a = $('aciklama'); if (a.value.indexOf(f.st) < 0) a.value = (a.value ? a.value + '\n' : '') + f.st; } else $('saha-tanim').value = f.st;
+    }
+    try { crewSync(); } catch (e) {}
   }
   function drOnActivate(proj) {
     drSmOk[proj] = true;
@@ -6507,7 +6665,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     const secili = rows().filter(function (r) { return r.querySelector('.work-check').checked; });
     const sm = smCollect();
     const kisi0 = $('kisi').value === 'manuel' ? Math.round(num($('kisi-manuel').value)) : num($('kisi').value);
-    if (APP_ROLE === 'montajci' && !(kisi0 > 0)) { showStatus(t('err_crew')); try { $('kisi').focus(); } catch (e) {} return; }
+    if (APP_ROLE === 'montajci' && !(kisi0 > 0)) { showStatus(t('err_crew')); try { crewBad(); } catch (e) {} return; }
     if (!secili.length && !smAny(sm)) {
       if (!smActive()) { showStatus(t('err_no_items')); return; }
       if (APP_ROLE !== 'montajci') { showStatus(t('sm_need')); return; }
@@ -6609,7 +6767,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   $('new-report-btn').addEventListener('click', function () {
     const saha = sahaInput.value;
     form.reset();
-    $('kisi-manuel').style.display = 'none';
+    $('kisi-manuel').style.display = 'none'; try { crewSync(); } catch (e) {}
     drBlock = false; drDate = null; drBanner();
     $('tarih').value = localToday();
     // Aynı kişi aynı şantiyeden art arda rapor giriyorsa bunları koru
