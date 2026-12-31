@@ -716,7 +716,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </style>
 <style>
 /* ── stage3p: экраны «Объект» → «Проект» ── */
-html body.scr-obj #report-form > :not(#saha-field):not(#obj-card){display:none!important}
+html body.scr-obj #report-form > :not(#saha-field):not(#obj-card):not(#dk-dash){display:none!important}
 html body.scr-proj #saha-field,html body.scr-proj #obj-card{display:none!important}
 html body #report-form #tarih-field{display:none!important}
 #proj-bar{display:flex;align-items:center;gap:10px;margin:0 0 14px}
@@ -898,6 +898,98 @@ html body #report-form textarea#saha-tanim{min-height:64px;resize:vertical}
 #mp-modal .mp-sum{margin:4px 0!important;max-height:70px!important}
 #mp-modal .box.mp-box .err{padding:6px 10px!important;margin:4px 0!important;font-size:13px!important}
 @media (max-width:700px){#mp-modal .box.mp-box{padding:8px!important;height:96vh!important;max-height:96vh!important}#mp-modal .mp-grid{min-height:45vh!important}}
+</style>
+<style>
+/* ── Широкий экран (компьютер, программа для Windows), от 1000 px. Телефон — без изменений (2026-12-31) ── */
+#dk-side,#dk-dash{display:none}
+@media (min-width:1000px){
+html body.has-who #form-screen .topbar{display:flex;align-items:center;gap:18px;text-align:left;padding:12px 24px!important}
+html body.has-who #form-screen .topbar .title,html body.has-who #form-screen .topbar #hdr-date{margin:0!important}
+html body.has-who #form-screen .topbar .lang-dd{position:relative!important;top:auto!important;right:auto!important;transform:none!important;margin:0 0 0 auto!important}
+html body.has-who main{max-width:1840px;padding:20px 24px 32px;display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:24px;align-items:start}
+html body.has-who main>#outbox-bar{grid-column:1/-1;grid-row:1}
+html body.has-who main>.who-screen{display:none}
+html body.has-who main>#who-bar{grid-column:1;grid-row:2;margin:0 0 14px;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px!important}
+html body.has-who main>#dk-side{display:block;grid-column:1;grid-row:3}
+html body.has-who main>#report-form{grid-column:2;grid-row:2/span 2;min-width:0}
+html body.has-who #report-form>#dk-dash{display:block!important}
+html body.has-who #proj-bar,html body.has-who #sub-lbl,html body.has-who #saha-sub,html body.scr-obj #saha-field,html body.has-who #sv-btn{display:none!important}
+html body.has-who #sub-field{margin:0}
+html body.has-who #sub-field .hint:not(:empty){margin:0 0 12px}
+/* проект: слева сводка, справа действия */
+html body.scr-proj #report-form{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:repeat(24,auto) 1fr;column-gap:24px;align-items:start}
+html body.scr-proj #report-form>*{grid-column:2}
+html body.scr-proj #report-form>#dk-dash{grid-column:1;grid-row:1/-1}
+/* первый экран: кнопки строкой, под ними проекты */
+html body.scr-obj #obj-card .pj-head{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:20px}
+html body.scr-obj #obj-card .pj-btns{display:flex!important;gap:8px;margin:0!important;width:auto!important}
+html body.scr-obj #obj-card .pj-btns .pj-b{min-width:150px}
+#dk-side .dk-l{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#556A7B;margin:0 0 8px}
+#dk-side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-size:14px;font-weight:600;padding:10px 12px;margin:0 0 6px;border:1px solid var(--soft)!important;border-radius:6px!important;background:#fff!important;color:var(--ink2)!important;cursor:pointer;min-height:0}
+#dk-side button:hover,#dk-dash .dk-go:hover{border-color:var(--steel)!important}
+#dk-side button.on{background:var(--ref)!important;border-color:var(--blue)!important}
+#dk-side button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dk-side button small{font-size:12px;font-weight:600;color:#556A7B;font-variant-numeric:tabular-nums}
+#dk-side .dk-subs{margin:0 0 10px 14px}
+#dk-side .dk-subs button{font-weight:500;padding:8px 12px;margin-bottom:4px}
+#dk-dash{color:var(--ink2);font-size:14px;line-height:1.4}
+#dk-dash .dk-h{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+#dk-dash .dk-h h1{font-size:22px;font-weight:600;color:var(--graphite);flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+#dk-dash .dk-h button{flex:none}
+#dk-dash .dk-n{background:var(--warn-f);border:1px solid #E5CF96;border-radius:6px;padding:10px 14px;margin:0 0 14px}
+#dk-dash .dk-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 14px}
+#dk-dash .dk-p,#dk-dash .dk-tile{background:#fff!important;border:1px solid var(--soft)!important;border-radius:10px!important;padding:14px 16px;min-width:0;text-align:left;color:var(--ink2)!important;box-shadow:none!important;font-size:14px;font-weight:400}
+#dk-dash .dk-go{cursor:pointer}
+#dk-dash .dk-tile{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;min-height:0}
+html body.scr-proj #pj-main .pj-btns{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body.has-who #report-form textarea#saha-tanim{min-height:88px}
+#dk-dash .dk-tile span{display:block;font-size:13px;color:#556A7B}
+#dk-dash .dk-tile b{display:block;font-size:26px;line-height:1.2;font-weight:600;color:var(--graphite);margin-top:4px;font-variant-numeric:tabular-nums}
+#dk-dash .dk-tile small{font-size:13px;color:#556A7B}
+#dk-dash .dk-bar{display:block;height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:8px}
+#dk-dash .dk-bar i{display:block;height:100%;background:var(--steel)}
+#dk-dash .dk-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px;align-items:start}
+#dk-dash .dk-p h2{font-size:15px;font-weight:600;color:var(--graphite);margin:0 0 8px}
+#dk-dash .dk-scr{max-height:420px;overflow:auto}
+#dk-dash table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#dk-dash th{font-size:12px;font-weight:600;color:#556A7B;text-align:right;padding:4px 8px;background:#fff;position:sticky;top:0}
+#dk-dash td{text-align:right;padding:7px 8px;border-top:1px solid var(--soft)}
+#dk-dash td:first-child{white-space:nowrap}
+#dk-dash .dk-2>div{display:grid;gap:12px;min-width:0}
+#dk-dash th:first-child,#dk-dash td:first-child{text-align:left;padding-left:0}
+#dk-dash td .dk-bar{width:90px;margin:0 0 0 auto}
+#dk-dash .dk-r{display:block;width:100%;text-align:left;padding:8px 0;border:0!important;border-top:1px solid var(--soft)!important;border-radius:0!important;background:transparent!important;font-size:14px;font-weight:400;color:var(--ink2)!important;min-height:0;box-shadow:none!important}
+#dk-dash h2+.dk-r,#dk-dash .dk-scr>.dk-r:first-child{border-top:0!important}
+#dk-dash button.dk-r:hover b{text-decoration:underline}
+#dk-dash .dk-r small{display:block;font-size:12.5px;color:#556A7B}
+#dk-dash .dk-r p{margin:2px 0 0;overflow-wrap:anywhere;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#dk-dash .dk-home{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+#dk-dash .dk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+#dk-dash .dk-cards{align-items:start}
+#dk-dash .dk-cards .dk-p{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-height:0}
+#dk-dash .dk-cards .dk-c{display:flex;justify-content:space-between;gap:10px;font-size:17px;font-weight:600;color:var(--graphite);margin-bottom:6px}
+#dk-dash .dk-cards .dk-k{display:flex;justify-content:space-between;gap:10px;margin-top:5px;color:#556A7B}
+#dk-dash .dk-cards .dk-k b{color:var(--ink2);font-weight:600;white-space:nowrap}
+#dk-dash .dk-e{color:#556A7B}
+/* страницы поверх: дефекты, фото, сводка */
+.pg-in{max-width:1500px}
+#df-page .pg-in{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-items:start}
+#df-page .pg-in>.pg-tabs,#df-page .pg-in>.pg-g,#df-page .pg-in>.pg-note{grid-column:1/-1;margin-bottom:0}
+#df-page .pg-c{margin:0}
+#sv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-items:start}
+.ph-g{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.ph-v .i img{max-height:68vh}
+}
+@media (min-width:1000px) and (max-width:1399px){
+html body.has-who main{grid-template-columns:210px minmax(0,1fr);column-gap:16px;padding:16px 16px 28px}
+html body.scr-proj #report-form{grid-template-columns:minmax(0,1fr) 310px;column-gap:16px}
+#dk-dash .dk-home{grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+html body.scr-proj #pj-main .pj-btns{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#dk-dash th,#dk-dash td{padding-left:4px;padding-right:4px}
+#dk-dash td .dk-bar{width:44px}
+#dk-dash .dk-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+}
+@media (min-width:1000px) and (max-width:1699px){#dk-dash .dk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -2616,6 +2708,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   Object.assign(L2T, { 'SÖK-TAK': ['YECHIB-O‘RNATISH', 'ЧЕЧИП-ОРНОТУУ', 'КУШОДАН-НАСБ'], 'HAZIR DEĞİL': ['TAYYOR EMAS', 'ДАЯР ЭМЕС', 'ТАЙЁР НЕСТ'] });
   Object.assign(L2T, { 'Hem genel hem alt proje şahmatında olan, bir kez sayılan kapı: ': ['Umumiy va kichik loyiha shaxmatkasida ham bor, bir marta hisoblangan eshiklar: ', 'Жалпы жана чакан долбоордун шахматкасында тең бар, бир жолу эсептелген эшиктер: ', 'Ҳам дар шахматкаи умумӣ ва ҳам дар зерлоиҳа ҳаст, як бор ҳисоб шуд: '] });
   Object.assign(L2T, {"Fotoğraflar": ["Suratlar", "Сүрөттөр", "Суратҳо"], "Proje fotoğrafları": ["Loyiha suratlari", "Долбоордун сүрөттөрү", "Суратҳои лоиҳа"], "Fotoğraf yok.": ["Surat yo‘q.", "Сүрөт жок.", "Сурат нест."], "Kusur": ["Nuqson", "Кемчилик", "Нуқсон"], "Hepsi": ["Hammasi", "Баары", "Ҳама"], "Kapı, №, kişi, yorum": ["Eshik, №, kim, izoh", "Эшик, №, ким, комментарий", "Дар, №, кӣ, шарҳ"], "Yüklenemedi": ["Yuklanmadi", "Жүктөлгөн жок", "Бор нашуд"], "Daha fazla göster": ["Yana ko‘rsatish", "Дагы көрсөтүү", "Боз нишон додан"], "Yer": ["Joy", "Жери", "Ҷой"], "Kim": ["Kim", "Ким", "Кӣ"], "Disk’te aç": ["Diskda ochish", "Дисктен ачуу", "Дар Диск кушодан"]});
+  Object.assign(L2T, {"Son raporlar": ["Oxirgi hisobotlar", "Акыркы отчёттор", "Ҳисоботҳои охирин"], "Alt projelere göre": ["Kichik loyihalar bo‘yicha", "Суб-долбоорлор боюнча", "Аз рӯи зерлоиҳаҳо"], "Blok ve katlara göre": ["Blok va qavatlar bo‘yicha", "Блоктор жана кабаттар боюнча", "Аз рӯи блокҳо ва ошёнаҳо"], "Takıldı": ["O‘rnatildi", "Орнотулду", "Насб шуд"], "Teslim": ["Topshirildi", "Тапшырылды", "Супорида шуд"], "Açık kusurlar": ["Ochiq nuqsonlar", "Ачык кемчиликтер", "Нуқсонҳои кушода"], "Şahmat, harita ve rapor için soldan alt projeyi seçin.": ["Shaxmatka, xarita va hisobot uchun chapdan kichik loyihani tanlang.", "Шахматка, карта жана отчёт үчүн сол жактан суб-долбоорду тандаңыз.", "Барои шахматка, харита ва ҳисобот аз чап зерлоиҳаро интихоб кунед."], "Cihaza yüklenmemiş, toplamda yok: ": ["Qurilmaga yuklanmagan, jamiga kirmagan: ", "Түзмөккө жүктөлгөн эмес, жалпы санга кирген жок: ", "Ба дастгоҳ бор нашудааст, ба ҷамъ дохил нест: "]});
   function L2(tr, ru) {
     if (lang === 'tr') return tr; if (lang === 'ru') return ru;
     const x = L2T[tr]; const i = { uz: 0, ky: 1, tg: 2 }[lang];
@@ -5718,7 +5811,7 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
         const c = z(); c.doors = 1; c.inst = smDone(sh, row, door) ? 1 : 0; c.tes = smDelivered(sh, row, door) ? 1 : 0; c.haz = smHazDone(sh, row) ? 1 : 0;
         sh.items.forEach(function (it) { if (it.door || !smApplicable(sh, row, it)) return; const n = smNeed(sh, row, it); c.need += n; c.have += Math.min(n, smQty(sh, row, it)); });
         const add = function (o) { Object.keys(c).forEach(function (k) { o[k] += c[k]; }); };
-        rows.push({ k: svKey(row.blok) + '|' + svKey(row.mirka), f: smTxt(row.kat), c: c });
+        rows.push({ k: svKey(row.blok) + '|' + svKey(row.mirka), f: smTxt(row.kat), b: smTxt(row.blok), c: c });
         add(all); const s = String(row.sub || '').trim(); if (s) add(subs[s] = subs[s] || z());
       });
     });
@@ -5730,16 +5823,16 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
   // Марок-типов бывает много в блоке, поэтому двери сопоставляются по одной, сначала на том же этаже. Две подпроектные между собой не сравниваются.
   function svJoin(no, books) {
     const t = { doors: 0, inst: 0, tes: 0, haz: 0, need: 0, have: 0 }, main = books[no], free = {}, out = []; let same = 0;
-    if (main) main.rows.forEach(function (r) { const o = { f: r.f, c: Object.assign({}, r.c) }; out.push(o.c); (free[r.k] = free[r.k] || []).push(o); });
+    if (main) main.rows.forEach(function (r) { const o = { f: r.f, c: Object.assign({ b: r.b, f: r.f }, r.c) }; out.push(o.c); (free[r.k] = free[r.k] || []).push(o); });
     Object.keys(books).forEach(function (k) {
       if (k === no || !books[k]) return;
       const rest = [], hit = function (r, i) { const a = free[r.k].splice(i, 1)[0].c, b = r.c; same++;
         a.inst = Math.max(a.inst, b.inst); a.tes = Math.max(a.tes, b.tes); a.haz = a.inst ? 0 : Math.max(a.haz, b.haz); a.need = Math.max(a.need, b.need); a.have = Math.min(a.need, Math.max(a.have, b.have)); };
       books[k].rows.forEach(function (r) { const i = (free[r.k] || []).findIndex(function (o) { return o.f === r.f; }); if (i >= 0) hit(r, i); else rest.push(r); });
-      rest.forEach(function (r) { if (free[r.k] && free[r.k].length) hit(r, 0); else out.push(r.c); });
+      rest.forEach(function (r) { if (free[r.k] && free[r.k].length) hit(r, 0); else out.push(Object.assign({ b: r.b, f: r.f }, r.c)); });
     });
     out.forEach(function (c) { Object.keys(t).forEach(function (x) { t[x] += c[x]; }); });
-    return { all: t, same: same };
+    return { all: t, same: same, list: out };
   }
   async function svBook(k) {
     const b64 = localStorage.getItem('sm_wb_' + k); if (!b64) return null;
@@ -5872,6 +5965,140 @@ I18N.tr.pin_placeholder="PIN";I18N.ru.pin_placeholder="PIN-код";I18N.uz.pin_p
     document.querySelectorAll('.lang-dd').forEach(function (d) { d.addEventListener('click', function () { setTimeout(scr, 50); }); });
     setInterval(dateTxt, 60000);
     scr();
+  })();
+
+  // ── Широкий экран (2026-12-31): слева проекты, в центре сводка, справа прежние кнопки. Данные те же, что у «Сводки», «Дефектов» и «Отчёта» ──
+  (function () {
+    const mq = window.matchMedia('(min-width:1000px)'), TTL = 3e5;
+    const side = document.createElement('aside'); side.id = 'dk-side'; const form = $('report-form'); form.parentNode.insertBefore(side, form);
+    const dash = document.createElement('section'); dash.id = 'dk-dash'; form.appendChild(dash);
+    let rep = null, repT = 0, repBusy = false, run = 0, tm = 0;   // rep: null — загрузка, false — нет связи
+    const def = {}, defT = {}, books = {}, doors = {};
+    const E = function (x) { return escapeHtml(String(x == null ? '' : x)); };
+    const on = function () { return mq.matches && document.body.classList.contains('has-who'); };
+    const cur = function () { return document.body.classList.contains('scr-proj') ? mpMain() : ''; };
+    const num = function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); };
+    const off = function () { return L2('bağlantı yok', 'нет связи'); };
+    const setH = function (el, h) { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+    const list = function () { const P = {}; svList().forEach(function (p) { P[p.no] = p; }); return sahaSt.mains.map(function (m) { const p = P[m] || { no: m, name: '', books: [] }; return { no: m, name: p.name, books: p.books.filter(accCan) }; }); };
+    // числа проекта; монтажнику, у которого назначены только подпроекты, — только они
+    function calc(p) {
+      const B = books[p.no]; if (!B) return null;
+      const whole = accWhole(p.no), bad = [], parts = [], j = svJoin(p.no, B);
+      p.books.forEach(function (k) {
+        const r = B[k]; if (!r) { bad.push(k); return; }
+        if (k !== p.no) parts.push([k, r.all]);
+        else Object.keys(r.subs).forEach(function (x) { const n = /^\d{1,2}$/.test(x) ? p.no + '.' + ('0' + x).slice(-2) : x; if (whole || accCan(n)) parts.push([n, r.subs[x]]); });
+      });
+      parts.sort(function (a, b) { return num(a[0], b[0]); });
+      let t = j.all, L = j.list;
+      if (!whole) { t = { doors: 0, inst: 0, tes: 0, haz: 0, need: 0, have: 0 }; parts.forEach(function (x) { Object.keys(t).forEach(function (k) { t[k] += x[1][k]; }); }); L = []; if (!parts.length) t = null; }   // t = null: общий счёт не его, не показываем
+      const by = {}; L.forEach(function (c) { const k = c.b + '|' + c.f, o = by[k] = by[k] || { b: c.b, f: c.f, doors: 0, inst: 0, tes: 0 }; o.doors += c.doors; o.inst += c.inst; o.tes += c.tes; });
+      return { t: t, parts: parts, bad: bad, floors: Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return num(a.b, b.b) || smKatKey(a.f) - smKatKey(b.f) || num(a.f, b.f); }) };
+    }
+    const bar = function (a, b) { return '<span class="dk-bar"><i style="width:' + svPct(a, b) + '%"></i></span>'; };
+    const reps = function (main) { return rep ? rpNewest(rep.filter(function (d) { const m = String(d.saha || '').trim().split('.')[0]; return main ? m === main : sahaSt.mains.indexOf(m) >= 0; })) : []; };
+    const boss = function () { return APP_ROLE !== 'montajci'; };   // чужие отчёты монтажник не видит, как и раньше
+    function repHtml(main, n) {
+      if (!boss()) return '';
+      const L = reps(main).slice(0, n);
+      return '<div class="dk-p"><h2>' + E(L2('Son raporlar', 'Последние отчёты')) + '</h2>' + (rep === null ? '<div class="dk-e">' + E(L2('Yükleniyor…', 'Загрузка…')) + '</div>' : rep === false ? '<div class="dk-e">' + E(off()) + '</div>' : L.length ? L.map(function (d) {
+        const a = String(d.aciklama || '').trim(), b = String(d.saha_tanim || '').trim(), x = a && b && a !== b ? a + '\n' + b : a || b;
+        return '<div class="dk-r"><b>' + E(reporterLabel(d.raporu_giren || '')) + '</b><small>' + E(rpDate(d.tarih) + ' · ' + (d.saha || '')) + '</small>' + (x ? '<p>' + E(x) + '</p>' : '') + '</div>'; }).join('') : '<div class="dk-e">' + E(L2('Rapor yok.', 'Отчёта нет.')) + '</div>') + '</div>';
+    }
+    function drawSide() {
+      const c = cur(), v = $('saha-sub').value;
+      setH(side, '<div class="dk-l">' + E(L2('Projeler', 'Проекты')) + '</div><button type="button" data-home="1"' + (c ? '' : ' class="on" aria-current="page"') + '><span>' + E(L2('Tüm projeler', 'Все проекты')) + '</span></button>' + list().map(function (p) {
+        const r = calc(p), is = p.no === c; let h = '<button type="button" data-p="' + E(p.no) + '"' + (is ? ' class="on"' : '') + ' title="' + E(p.no + (p.name ? ' · ' + p.name : '')) + '"><span>' + E(p.no + (p.name ? ' · ' + p.name : '')) + '</span>' + (r && r.t && r.t.doors ? '<small>' + svPct(r.t.inst, r.t.doors) + '%</small>' : '') + '</button>';
+        const S = is ? Array.from($('saha-sub').options).filter(function (o) { return o.value; }) : [];
+        if (S.length) h += '<div class="dk-subs">' + S.map(function (o) { const q = r && r.parts.find(function (x) { return x[0] === o.value; }); return '<button type="button" data-s="' + E(o.value) + '"' + (o.value === v ? ' class="on"' : '') + '><span>' + E(o.textContent) + '</span>' + (q && q[1].doors ? '<small>' + svPct(q[1].inst, q[1].doors) + '%</small>' : '') + '</button>'; }).join('') + '</div>';
+        return h; }).join(''));
+    }
+    const ref = function () { return '<button type="button" class="pj-b" data-ref="1">' + E(L2('Yenile', 'Обновить')) + '</button>'; };
+    function drawHome() {
+      const L = list(), of = L2('/', 'из');
+      const k = function (a, b) { return '<span class="dk-k"><span>' + E(a) + '</span><b>' + E(b) + '</b></span>'; };
+      setH(dash, '<div class="dk-h"><h1>' + E(L2('Tüm projeler', 'Все проекты')) + '</h1>' + ref() + '</div><div class="' + (boss() ? 'dk-home' : '') + '"><div class="dk-cards">' + (L.map(function (p) {
+        const r = calc(p), t = r && r.t, d = def[p.no], last = reps(p.no)[0];
+        return '<button type="button" class="dk-p dk-go" data-p="' + E(p.no) + '"><span class="dk-c"><span>' + E(p.no + (p.name ? ' · ' + p.name : '')) + '</span>' + (t && t.doors ? '<span>' + svPct(t.inst, t.doors) + '%</span>' : '') + '</span>' +
+          (!p.books.length ? '<span class="dk-e">' + E(L2('Şahmat yok', 'Шахматки нет')) + '</span>' : !r ? '<span class="dk-e">' + E(L2('sayılıyor…', 'считаю…')) + '</span>' : !t ? '' : bar(t.inst, t.doors) + k(L2('Takılan kapı', 'Двери установлены'), t.inst + ' ' + of + ' ' + t.doors) + (t.need ? k(L2('Takılan aksesuar', 'Фурнитура установлена'), t.have + ' ' + of + ' ' + t.need) : '') + k(L2('Teslim edilen kapı', 'Двери сданы'), t.tes)) +
+          (mpMeta()[p.no] ? k(L2('Açık kusur', 'Открытые дефекты'), d === undefined ? '…' : d === false ? off() : d.length) : '') +
+          (!boss() ? '' : k(L2('Son rapor', 'Последний отчёт'), rep === null ? '…' : rep === false ? off() : last ? rpDate(last.tarih) : '—')) + '</button>'; }).join('') || '<div class="dk-e">' + E(L2('Proje yok.', 'Проектов нет.')) + '</div>') + '</div>' + repHtml('', 8) + '</div>');
+    }
+    function drawProj(main) {
+      const p = list().find(function (x) { return x.no === main; }) || { no: main, name: '', books: [] }, r = calc(p), t = r && r.t, of = L2('/', 'из'), v = $('saha-sub').value;
+      const tile = function (a, b, x, go) { const g = go ? 'button type="button" data-go="' + go + '"' : 'div'; return '<' + g + ' class="dk-tile' + (go ? ' dk-go' : '') + '"><span>' + E(a) + '</span><b>' + E(b) + '</b>' + (x || '') + '</' + (go ? 'button' : 'div') + '>'; };
+      const sm = function (a, b) { return '<small>' + E(of + ' ' + b + ' · ' + svPct(a, b) + '%') + '</small>' + bar(a, b); };
+      const d = def[main], last = reps(main)[0], D = doors[main];
+      let h = '<div class="dk-h"><h1>' + E(L2('Proje', 'Проект') + ' ' + main + (p.name ? ' · ' + p.name : '')) + '</h1>' + ref() + '</div>';
+      if (mpNeedSub()) h += '<div class="dk-n">' + E(L2('Şahmat, harita ve rapor için soldan alt projeyi seçin.', 'Чтобы открыть шахматку, карту или отправить отчёт, выберите подпроект слева.')) + '</div>';
+      if (r && r.bad.length) h += '<div class="dk-n">' + E(L2('Cihaza yüklenmemiş, toplamda yok: ', 'Не загружено в это устройство, в сумму не вошло: ') + r.bad.join(', ')) + '</div>';
+      h += '<div class="dk-tiles">';
+      if (p.books.length) h += t ? tile(L2('Takılan kapı', 'Двери установлены'), t.inst, sm(t.inst, t.doors)) + (t.need ? tile(L2('Takılan aksesuar', 'Фурнитура установлена'), t.have, sm(t.have, t.need)) : '') + tile(L2('Teslim edilen kapı', 'Двери сданы'), t.tes, sm(t.tes, t.doors)) + tile(L2('Hazır değil', 'Не готово'), t.haz) : r ? '' : tile(L2('Takılan kapı', 'Двери установлены'), '…');
+      if (mpMeta()[main]) h += tile(L2('Açık kusur', 'Открытые дефекты'), d === undefined ? '…' : d === false ? '—' : d.length, d === false ? '<small>' + E(off()) + '</small>' : '', 'df');
+      if (boss()) h += tile(L2('Son rapor', 'Последний отчёт'), rep === null ? '…' : last ? rpDate(last.tarih).slice(0, 5) : '—', rep === false ? '<small>' + E(off()) + '</small>' : last ? '<small>' + E(reporterLabel(last.raporu_giren || '')) + '</small>' : '', 'rp'); h += '</div><div class="dk-2"><div>';
+      const table = function (ttl, first, rows) { return '<div class="dk-p"><h2>' + E(ttl) + '</h2><div class="dk-scr"><table><thead><tr><th>' + E(first) + '</th><th>' + E(L2('Kapı', 'Дверей')) + '</th><th>' + E(L2('Takıldı', 'Установлено')) + '</th><th>' + E(L2('Teslim', 'Сдано')) + '</th><th></th></tr></thead><tbody>' + rows.map(function (x) { return '<tr><td>' + E(x[0]) + '</td><td>' + x[1].doors + '</td><td>' + x[1].inst + '</td><td>' + x[1].tes + '</td><td title="' + svPct(x[1].inst, x[1].doors) + '%">' + bar(x[1].inst, x[1].doors) + '</td></tr>'; }).join('') + '</tbody></table></div></div>'; };
+      if (r && r.parts.length > 1) h += table(L2('Alt projelere göre', 'По подпроектам'), L2('Alt proje', 'Подпроект'), r.parts);
+      if (r && r.floors.length) h += table(L2('Blok ve katlara göre', 'По блокам и этажам'), L2('Blok', 'Блок') + ', ' + L2('Kat', 'Этаж').toLowerCase(), r.floors.map(function (x) { return [[x.b, x.f].filter(Boolean).join(' · ') || '—', x]; }));
+      const rh = repHtml(main, 6), two = !!(r && (r.parts.length > 1 || r.floors.length)); h += (two ? rh : '') + '</div><div>';
+      if (mpMeta()[main]) h += '<div class="dk-p"><h2>' + E(L2('Açık kusurlar', 'Открытые дефекты')) + '</h2>' + (d === undefined ? '<div class="dk-e">' + E(L2('Yükleniyor…', 'Загрузка…')) + '</div>' : d === false ? '<div class="dk-e">' + E(off()) + '</div>' : !d.length ? '<div class="dk-e">' + E(L2('Açık kusur yok.', 'Открытых дефектов нет.')) + '</div>' : d.slice(0, 6).map(function (x) {
+        const o = D && D[x.door], n = Math.floor((Date.now() - (x.t || 0)) / 864e5);
+        return '<button type="button" class="dk-r" data-' + (o ? 'map="' + E(x.door) + '"' : 'go="df"') + '><b>' + E(o ? o.nm : D ? x.door : '…') + '</b><small>' + E([o && o.g, pgDay(x.t), x.t && n > 0 ? L2('açık gün: ', 'дней открыт: ') + n : ''].filter(Boolean).join(' · ')) + '</small><p>' + E(x.comment || L2('yorum yok', 'без комментария')) + '</p></button>'; }).join('') +
+        (d.length > 6 ? '<button type="button" class="dk-r" data-go="df"><b>' + E(L2('Hepsini göster', 'Показать все') + ': ' + d.length) + '</b></button>' : '')) + '</div>';
+      setH(dash, (h + (two ? '' : rh) + '</div></div>').replace('<div class="dk-2"><div></div>', '<div class="dk-2">'));
+    }
+    function draw() { if (!on()) return; drawSide(); const c = cur(); if (c) drawProj(c); else drawHome(); }
+    async function load(force) {
+      if (!on()) return; const n = ++run, live = function () { return n === run && on(); }, who = reporter, c = cur(), now = Date.now();
+      draw();
+      if (boss() && !repBusy && (force || now - repT > TTL)) {
+        repBusy = true;
+        api(null, 'a=reports&token=' + encodeURIComponent(pin) + '&site=').then(function (j) { if (!j || !j.ok || !Array.isArray(j.reports)) throw new Error('server'); if (who === reporter) rep = j.reports; }).catch(function () { if (who === reporter && !rep) rep = false; })
+          .then(function () { repT = Date.now(); repBusy = false; if (who !== reporter) { repT = 0; load(); } else draw(); });
+      }
+      const L = list(); L.sort(function (a, b) { return (b.no === c) - (a.no === c); });
+      for (const p of L) {
+        const o = {}; for (const k of p.books) { try { o[k] = await svBook(k); } catch (e) { o[k] = null; } await new Promise(function (r) { setTimeout(r, 0); }); if (!live()) return; }
+        books[p.no] = o; draw();
+      }
+      for (const p of L) {
+        if (!mpMeta()[p.no] || (c && p.no !== c)) continue;
+        if (force || def[p.no] === undefined || now - (defT[p.no] || 0) > TTL) {
+          const ok = await dfFetch(p.no); if (who !== reporter) return;
+          def[p.no] = ok || dfMem[p.no] ? dfMerge(p.no, dfMem[p.no].list).filter(function (x) { return !x.resolved; }).sort(function (a, b) { return (a.t || 0) - (b.t || 0); }) : false; defT[p.no] = Date.now();
+          if (!live()) return; draw();
+        }
+        if (p.no === c && def[c] && def[c].length && !doors[c]) { try { doors[c] = dfDoors(await mpData(c), Object.assign({}, dfMem[c] && dfMem[c].marks, smJ('icon-map-' + c + '-marks', {}))); } catch (e) { doors[c] = {}; } if (!live()) return; draw(); }
+      }
+    }
+    let whoK = null, must = false;
+    function kick(force) {
+      if (whoK !== reporter) { whoK = reporter; rep = null; repT = 0; [def, defT, books, doors].forEach(function (o) { Object.keys(o).forEach(function (k) { delete o[k]; }); }); }
+      if (!on()) return; draw(); if (force === true) must = true; clearTimeout(tm); tm = setTimeout(function () { const f = must; must = false; load(f); }, 60);
+    }
+    const home = function () { $('proj-back').click(); };
+    side.addEventListener('click', function (e) {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.home) home();
+      else if (b.dataset.p) svGo(b.dataset.p);
+      else if (b.dataset.s) { const s = $('saha-sub'); s.value = b.dataset.s; s.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+    dash.addEventListener('click', function (e) {
+      const b = e.target.closest('button'); if (!b) return; const c = cur();
+      if (b.dataset.ref) { smSyncAll(); kick(true); }
+      else if (b.dataset.p) svGo(b.dataset.p);
+      else if (b.dataset.go === 'df') dfOpen(c);
+      else if (b.dataset.go === 'rp') rpOpen();
+      else if (b.dataset.map) { if (mpNeedSub()) smToast(L2('Önce alt proje seçin', 'Сначала выберите подпроект')); else { dfGoto = b.dataset.map; mpOpen(); } }
+    });
+    const after = function (f) { return function () { const r = f.apply(this, arguments); try { kick(); } catch (e) {} return r; }; };
+    applySahaSelection = after(applySahaSelection); updateWho = after(updateWho); pjLang = after(pjLang);
+    const _sy = smSyncAll; smSyncAll = async function () { const r = await _sy.apply(this, arguments); try { kick(); } catch (e) {} return r; };
+    const _cl = ICONMAP.close; ICONMAP.close = function () { const r = _cl.apply(ICONMAP, arguments), c = mpMain(); delete defT[c]; delete doors[c]; kick(); return r; };
+    $('new-report-btn').addEventListener('click', function () { repT = 0; kick(); });
+    document.querySelectorAll('.lang-dd').forEach(function (d) { d.addEventListener('click', function () { setTimeout(kick, 60); }); });
+    mq.addEventListener('change', function () { kick(); });
+    kick();
   })();
 
   // ── Gönder ──
